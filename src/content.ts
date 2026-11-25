@@ -46,11 +46,14 @@ export const coupleNames = `${couple.groom} & ${couple.bride}`;
 export const hashtag = "#ItsKrishalKnot";
 export const srTitle = `You are Invited — ${coupleNames}`;
 
-/** The three maroon panels the "Reveal Date" ceremony uncovers. */
+/**
+ * The three plaques the "Reveal the Date" ceremony uncovers. Each spins like a reel through its `spin` values
+ * before landing on `value`.
+ */
 export const dateReveal = [
-  { label: "Dates", value: "14–16" },
-  { label: "Month", value: "Feb" },
-  { label: "Year", value: "2027" },
+  { label: "Dates", value: "14–16", spin: ["03–05", "21–23", "08–10", "27–29", "11–13", "05–07"] },
+  { label: "Month", value: "Feb", spin: ["Oct", "Dec", "Jan", "Nov", "Mar", "Apr"] },
+  { label: "Year", value: "2027", spin: ["2025", "2028", "2026", "2029", "2024", "2026"] },
 ];
 
 export type Side = "ladke" | "ladki";

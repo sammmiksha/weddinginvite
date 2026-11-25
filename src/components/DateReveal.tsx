@@ -1,4 +1,4 @@
-import { useRef, useState, type CSSProperties, type MouseEvent, type ReactNode, type Ref } from "react";
+import { useRef, useState, type ButtonHTMLAttributes, type CSSProperties, type MouseEvent, type ReactNode, type Ref } from "react";
 import { assets, dateReveal } from "../content";
 import type { Guard } from "../floral/engine";
 import { useReducedMotion } from "../useScrollProgress";
@@ -188,37 +188,73 @@ function LotusOrnament({ open, svgRef }: { open: boolean; svgRef: Ref<SVGSVGElem
   );
 }
 
-function Panel({ label, value, shown, delay }: { label: string; value: string; shown: boolean; delay: number }) {
+/** Seconds each plaque's reel spins; they land left to right, a beat apart. */
+const spinFor = (i: number) => 1.5 + i * 0.5;
+const LAST_LANDS = spinFor(dateReveal.length - 1);
+
+/**
+ * A maroon plaque with clipped corners and a double gold rule, its name on an ivory tab. Before the reveal three
+ * gold beads wait in its window; on the reveal its reel spins through the decoy values and lands on the real one.
+ */
+function Plaque({ label, value, spin, spinning, index }: { label: string; value: string; spin: string[]; spinning: boolean; index: number }) {
+  // two passes through the decoys make the spin read as a reel, not a slide
+  const cells = [...spin, ...spin, value];
+  const duration = spinFor(index);
   return (
-    <div className="relative w-[30%] max-w-[170px] rounded-[22px] bg-[linear-gradient(170deg,#8E2234,#6A1424_55%,#4E0E1A)] px-1 pb-4 pt-7 text-center shadow-[0_16px_30px_-16px_rgba(60,10,15,0.8),inset_0_1px_0_rgba(255,220,180,0.25)] sm:pb-6 sm:pt-9">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-[5px] rounded-[17px] border border-[#D9B262]/55" />
-      <span className="eyebrow absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-[#C99A45] bg-[#FBF5E6] px-3 py-0.5 text-maroon shadow-sm">
+    <div className="date-plaque relative w-[30%] max-w-[170px] pb-4 pt-7 text-center sm:pb-6 sm:pt-9">
+      <span aria-hidden="true" className="date-plaque__gold" />
+      <span aria-hidden="true" className="date-plaque__ground" />
+      <span aria-hidden="true" className="date-plaque__rule" />
+      <span aria-hidden="true" className="date-plaque__ground date-plaque__ground--inner" />
+      <span className="eyebrow absolute -top-3 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-full border border-[#C99A45] bg-[#FBF5E6] px-3 py-0.5 text-maroon shadow-sm">
         {label}
       </span>
-      <div className="relative flex h-12 items-center justify-center sm:h-16">
-        {/* hidden: three gold beads waiting */}
+      <div className="date-plaque__window relative mx-1.5 overflow-hidden" aria-live="polite">
+        {/* waiting: three gold beads */}
         <span
           aria-hidden="true"
-          className="absolute flex gap-1.5"
-          style={{ opacity: shown ? 0 : 1, transform: shown ? "scale(0.5)" : "none", transition: "all 0.4s ease" }}
+          className="absolute inset-0 flex items-center justify-center gap-1.5"
+          style={{ opacity: spinning ? 0 : 1, transition: "opacity 0.3s ease" }}
         >
           {[0, 1, 2].map((i) => (
             <span key={i} className="block h-1.5 w-1.5 rotate-45 rounded-[2px] bg-[#D9B262]" />
           ))}
         </span>
-        <span
-          className="font-display text-[1.9rem] font-semibold leading-none tracking-wide text-[#F6DC96] lining-nums [filter:drop-shadow(0_2px_6px_rgba(20,4,6,0.6))] sm:text-5xl"
+        <div
+          aria-hidden={!spinning}
+          className="will-change-transform"
           style={{
-            opacity: shown ? 1 : 0,
-            transform: shown ? "none" : "translateY(12px) scale(0.6)",
-            filter: shown ? undefined : "blur(8px)",
-            transition: `opacity 0.8s ease ${delay}s, transform 1s cubic-bezier(0.22,1.4,0.36,1) ${delay}s, filter 0.9s ease ${delay}s`,
+            opacity: spinning ? 1 : 0,
+            transform: spinning ? `translateY(calc(${-(cells.length - 1)} * var(--cell)))` : "none",
+            // fast at first, then slowing into place with the slightest overshoot, like a reel catching
+            transition: `opacity 0.2s ease, transform ${duration}s cubic-bezier(0.12, 0.72, 0.22, 1.03)`,
           }}
         >
-          {value}
-        </span>
+          {cells.map((v, k) => (
+            <span
+              key={k}
+              className="flex h-[var(--cell)] items-center justify-center whitespace-nowrap font-display text-[1.6rem] font-semibold leading-none tracking-wide text-[#F6DC96] lining-nums [filter:drop-shadow(0_2px_6px_rgba(20,4,6,0.6))] min-[400px]:text-[1.9rem] sm:text-5xl"
+              aria-hidden={k !== cells.length - 1}
+            >
+              {v}
+            </span>
+          ))}
+        </div>
       </div>
     </div>
+  );
+}
+
+/** A cusped plaque button: pointed ends, gold edge and a fine inner gold rule, like the invitation's own plaques. */
+function PlaqueButton({ children, className, ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { ref?: Ref<HTMLButtonElement> }) {
+  return (
+    <button type="button" {...props} className={`plaque-btn ${className ?? ""}`}>
+      <span aria-hidden="true" className="plaque-btn__gold" />
+      <span aria-hidden="true" className="plaque-btn__ground" />
+      <span aria-hidden="true" className="plaque-btn__rule" />
+      <span aria-hidden="true" className="plaque-btn__ground plaque-btn__ground--inner" />
+      <span className="relative">{children}</span>
+    </button>
   );
 }
 
@@ -243,10 +279,12 @@ function SceneCard({ children }: { children: ReactNode }) {
 }
 
 /**
- * The wedding-date unveiling. Three maroon panels wait under a lotus ornament, guarded by royal elephants, while
- * a 3D floral shower drifts across the screen. "Reveal Date" presses in, the lotus glows and blooms, marigolds and
- * rose petals burst out of it, and the dates rise into the panels. Tapping the card scatters a few blossoms.
- * Flowers fade and steer clear of the lotus, the dates, the button and (more lightly) the elephants.
+ * The wedding-date unveiling. Three maroon plaques wait under a lotus ornament, royal elephants either side of the
+ * "Reveal the Date" plaque, while a 3D floral shower drifts across the screen. On the reveal the lotus blooms, the
+ * elephants walk in, and each plaque spins like a reel and lands on its part of the date, left to right; as the
+ * last one lands, "Save the Date" is written where the button was and marigolds and petals burst from the lotus.
+ * Tapping the card scatters a few blossoms. Flowers fade and steer clear of the lotus, the plaques, the button and
+ * (more lightly) the elephants.
  */
 export function DateReveal({ onRevealed }: { onRevealed: () => void }) {
   const svgRef = useRef<SVGSVGElement>(null);
@@ -257,7 +295,7 @@ export function DateReveal({ onRevealed }: { onRevealed: () => void }) {
   const shower = useRef<FloralShowerHandle>(null);
   const lastTap = useRef(0);
   const reduced = useReducedMotion();
-  const [phase, setPhase] = useState<"waiting" | "blooming" | "revealed">("waiting");
+  const [phase, setPhase] = useState<"waiting" | "spinning" | "revealed">("waiting");
 
   const guards = (): Guard[] => {
     const list: Guard[] = [];
@@ -270,7 +308,7 @@ export function DateReveal({ onRevealed }: { onRevealed: () => void }) {
 
   const reveal = () => {
     if (phase !== "waiting") return;
-    setPhase("blooming");
+    setPhase("spinning");
     navigator.vibrate?.(12);
     window.setTimeout(
       () => {
@@ -280,7 +318,7 @@ export function DateReveal({ onRevealed }: { onRevealed: () => void }) {
         setPhase("revealed");
         onRevealed();
       },
-      reduced ? 0 : 420,
+      reduced ? 0 : LAST_LANDS * 1000 - 150,
     );
   };
 
@@ -290,33 +328,52 @@ export function DateReveal({ onRevealed }: { onRevealed: () => void }) {
     shower.current?.burst(e.clientX, e.clientY, "small");
   };
 
+  const started = phase !== "waiting";
   const shown = phase === "revealed";
   return (
     <div ref={areaRef} onClick={reduced ? undefined : tap}>
       <SceneCard>
-        <LotusOrnament open={phase !== "waiting"} svgRef={svgRef} />
+        <LotusOrnament open={started} svgRef={svgRef} />
 
         <div ref={panelsRef} className="mt-6 flex items-start justify-center gap-2.5 sm:gap-5">
           {dateReveal.map((d, i) => (
-            <Panel key={d.label} label={d.label} value={d.value} shown={shown} delay={0.15 + i * 0.18} />
+            <Plaque key={d.label} label={d.label} value={d.value} spin={d.spin} spinning={started} index={i} />
           ))}
         </div>
 
         <div ref={elephantsRef} className="mt-4 flex items-end justify-between gap-2">
-          <img src={assets.elephant} alt="" aria-hidden="true" className="w-[32%] max-w-[190px] drop-shadow-[0_6px_6px_rgba(60,30,10,0.18)]" />
-          <div className="mb-5 flex flex-1 justify-center">
-            <button
+          <img
+            src={assets.elephant}
+            alt=""
+            aria-hidden="true"
+            className={`w-[26%] max-w-[190px] drop-shadow-[0_6px_6px_rgba(60,30,10,0.18)] sm:w-[32%] ${started ? "elephant-walk" : ""}`}
+          />
+          {/* the button and the line that replaces it share one spot, so nothing jumps; on narrow phones they
+              reach a little over the elephants' trunks */}
+          <div className="relative z-10 mb-5 grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] place-items-center">
+            <PlaqueButton
               ref={buttonRef}
-              type="button"
               onClick={reveal}
-              disabled={phase !== "waiting"}
-              className="rounded-full border border-[#C99A45] bg-[linear-gradient(180deg,#8E2234,#5E1422)] px-5 py-3 font-display text-sm uppercase tracking-[0.2em] text-[#F6DC96] shadow-[0_8px_18px_-8px_rgba(60,10,15,0.8),inset_0_1px_0_rgba(255,220,180,0.3)] transition-all duration-500 active:translate-y-[2px] active:scale-[0.95] active:shadow-[0_3px_8px_-4px_rgba(60,10,15,0.8),inset_0_2px_6px_rgba(0,0,0,0.35)] disabled:pointer-events-none sm:px-7 sm:text-base"
-              style={{ opacity: shown ? 0 : 1, transform: phase === "blooming" ? "translateY(2px) scale(0.95)" : undefined }}
+              disabled={started}
+              className="[grid-area:1/1]"
+              style={{ opacity: started ? 0 : 1, transform: started ? "translateY(2px) scale(0.95)" : undefined, transition: "opacity 0.4s ease, transform 0.4s ease" }}
             >
-              Reveal Date
-            </button>
+              Reveal the Date
+            </PlaqueButton>
+            <p
+              aria-hidden={!shown}
+              className="pointer-events-none whitespace-nowrap font-swash text-[1.75rem] leading-none text-maroon [grid-area:1/1] min-[400px]:text-[2.1rem] sm:text-[2.6rem]"
+              style={{ opacity: shown ? 1 : 0, transform: shown ? "none" : "translateY(10px)", transition: "opacity 0.9s ease 0.1s, transform 1.1s cubic-bezier(0.22,1,0.36,1) 0.1s" }}
+            >
+              Save the Date
+            </p>
           </div>
-          <img src={assets.elephant} alt="" aria-hidden="true" className="w-[32%] max-w-[190px] -scale-x-100 drop-shadow-[0_6px_6px_rgba(60,30,10,0.18)]" />
+          <img
+            src={assets.elephant}
+            alt=""
+            aria-hidden="true"
+            className={`w-[26%] max-w-[190px] -scale-x-100 drop-shadow-[0_6px_6px_rgba(60,30,10,0.18)] sm:w-[32%] ${started ? "elephant-walk" : ""}`}
+          />
         </div>
       </SceneCard>
       {!reduced && <FloralShower area={areaRef} guards={guards} handle={shower} />}

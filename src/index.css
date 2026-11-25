@@ -321,6 +321,121 @@
   }
 }
 
+/* ---- date reveal (DateReveal.tsx): clipped-corner plaques and a cusped plaque button, each built from layers:
+ * a gold edge, the maroon ground, a fine inner gold rule and the inner ground (clip-path shapes can't take
+ * borders, so the rules are layers showing between grounds). ---- */
+.date-plaque {
+  --cut: 14px;
+  --cell: 3rem;
+  filter: drop-shadow(0 14px 14px rgb(60 10 15 / 0.32));
+}
+@media (min-width: 640px) {
+  .date-plaque {
+    --cut: 18px;
+    --cell: 4rem;
+  }
+}
+.date-plaque__gold,
+.date-plaque__ground,
+.date-plaque__rule {
+  --c: var(--cut);
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(var(--c) 0, calc(100% - var(--c)) 0, 100% var(--c), 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, var(--c) 100%, 0 calc(100% - var(--c)), 0 var(--c));
+}
+.date-plaque__gold {
+  background: linear-gradient(160deg, #f2d489, #b8862f 45%, #e8c677 70%, #9c7a2c);
+}
+.date-plaque__ground {
+  --c: calc(var(--cut) - 1px);
+  inset: 2px;
+  background: linear-gradient(170deg, #8e2234, #6a1424 55%, #4e0e1a);
+}
+.date-plaque__rule {
+  --c: calc(var(--cut) - 3px);
+  inset: 6px;
+  background: rgb(217 178 98 / 0.65);
+}
+.date-plaque__ground--inner {
+  --c: calc(var(--cut) - 3.5px);
+  inset: 7px;
+}
+.date-plaque__window {
+  height: var(--cell);
+}
+
+.plaque-btn {
+  --p: 20px;
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  padding: 15px 30px;
+  font-family: var(--font-heading);
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  color: #f6dc96;
+  filter: drop-shadow(0 8px 10px rgb(60 10 15 / 0.35));
+  transition: transform 0.2s ease;
+}
+.plaque-btn:active {
+  transform: translateY(2px) scale(0.96);
+}
+.plaque-btn:disabled {
+  pointer-events: none;
+}
+.plaque-btn__gold,
+.plaque-btn__ground,
+.plaque-btn__rule {
+  --c: var(--p);
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(var(--c) 0, calc(100% - var(--c)) 0, 100% 50%, calc(100% - var(--c)) 100%, var(--c) 100%, 0 50%);
+}
+.plaque-btn__gold {
+  background: linear-gradient(180deg, #f2d489, #b8862f 50%, #e8c677);
+}
+.plaque-btn__ground {
+  inset: 2px 3px;
+  background: linear-gradient(180deg, #8e2234, #5e1422);
+}
+.plaque-btn__rule {
+  inset: 5px 7px;
+  background: rgb(217 178 98 / 0.65);
+}
+.plaque-btn__ground--inner {
+  inset: 6px 8px;
+}
+
+/* the elephants walk in a few steps when the date is revealed, rocking on each stride; the right one is
+ * mirrored by `scale`, so the same steps carry it inward too */
+@keyframes elephant-walk {
+  0% {
+    transform: none;
+  }
+  20% {
+    transform: translate(2.5%, -2%) rotate(-1.5deg);
+  }
+  40% {
+    transform: translate(5%, 0) rotate(0deg);
+  }
+  60% {
+    transform: translate(7.5%, -2%) rotate(1.5deg);
+  }
+  80% {
+    transform: translate(9.5%, 0) rotate(0deg);
+  }
+  to {
+    transform: translate(10%, 0);
+  }
+}
+.elephant-walk {
+  transform-origin: bottom center;
+  animation: elephant-walk 1.8s ease-in-out both;
+}
+
 /* ---- gallery (Gallery.tsx): photos in 3D picture frames hanging from a rail ---- */
 
 /* The unit that swings: ring, cords and frame, pivoting on the rail (Gallery.tsx writes its rotation). Its
