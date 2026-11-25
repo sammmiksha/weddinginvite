@@ -58,14 +58,14 @@
 @utility font-swash {
   font-family: var(--font-script);
 }
-/* Small tracked capitals used for eyebrows, labels and buttons. */
+/* Small tracked capitals used for eyebrows, labels and buttons: 12px, the smallest size the site uses. */
 @utility eyebrow {
   font-family: var(--font-body);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   line-height: 1.6;
   text-transform: uppercase;
-  letter-spacing: 0.34em;
+  letter-spacing: 0.3em;
   font-variant-numeric: lining-nums;
 }
 
@@ -528,12 +528,13 @@
 }
 .ward-caps {
   font-family: var(--font-caps);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.26em;
   text-transform: uppercase;
 }
 .ward-pill {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 0.6em;
@@ -542,9 +543,9 @@
   border: 1px solid rgb(251 243 228 / 0.5);
   border-radius: 999px;
   font-family: var(--font-caps);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
   white-space: nowrap;
   color: #fbf3e4;
@@ -564,12 +565,20 @@
   background: #fbf3e4;
   color: #3a1410;
 }
+/* the touch area reaches 44px tall, beyond the slimmer pill */
+.ward-pill::after {
+  content: "";
+  position: absolute;
+  inset: -4px 0;
+}
 @media (max-width: 767px) {
   .ward-pill {
     height: 32px;
     padding: 0 11px;
-    font-size: 10px;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.12em;
+  }
+  .ward-pill::after {
+    inset: -6px 0;
   }
 }
 /* the section's title, set in the middle of the top row like a maker's mark */
@@ -619,7 +628,7 @@
 }
 .ward-guide dt {
   font-family: var(--font-caps);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.26em;
   text-transform: uppercase;
@@ -756,7 +765,7 @@
   gap: 0.9em;
   margin: 0;
   font-family: var(--font-caps);
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   font-weight: 500;
   line-height: 1.4;
   letter-spacing: 0.3em;

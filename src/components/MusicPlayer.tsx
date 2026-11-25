@@ -68,11 +68,14 @@ export function MusicPlayer() {
 
   return (
     <>
-      <audio ref={audioRef} src={assets.song} preload="auto" playsInline />
+      {/* only the song's header loads up front; the audio itself streams once it plays */}
+      <audio ref={audioRef} src={assets.song} preload="metadata" playsInline />
       <button
         type="button"
         onClick={toggle}
         aria-label={playing ? "Stop music" : "Play music"}
+        // clear of the notch and rounded corners on phones that have them
+        style={{ marginTop: "env(safe-area-inset-top)", marginRight: "env(safe-area-inset-right)" }}
         className="fixed right-4 top-4 z-[70] flex h-11 w-11 items-center justify-center rounded-full border border-gold/60 bg-[oklch(0.34_0.13_25)]/90 text-gold shadow-[0_8px_24px_-8px_rgba(60,10,10,0.6)] backdrop-blur-md transition-transform active:scale-90 sm:right-6 sm:top-6"
       >
         {playing ? (

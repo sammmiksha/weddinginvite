@@ -55,7 +55,7 @@ function EventRow({ entry, index }: { entry: CalendarEntry; index: number }) {
         style={{ opacity: on ? 1 : 0, transform: on ? "none" : "translateX(-16px)", transition: "all 0.9s cubic-bezier(0.22,1,0.36,1) 0.1s" }}
       >
         <span className="block text-2xl tabular-nums lining-nums sm:text-3xl">{time}</span>
-        <span className="mt-1 block text-[10px] uppercase tracking-[0.3em]">{meridiem}</span>
+        <span className="mt-1 block text-xs uppercase tracking-[0.24em]">{meridiem}</span>
       </p>
       <Reveal x={36} delay={0.15 + index * 0.04} className="min-w-0 text-left">
         <h3 className="font-display text-[1.65rem] leading-tight text-maroon-deep sm:text-3xl">{ev.title}</h3>

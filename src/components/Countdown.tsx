@@ -56,7 +56,7 @@ export function Countdown() {
                 <Wheel key={digits.length - i} digit={Number(d)} />
               ))}
             </div>
-            <div className="mt-2 text-[9px] uppercase tracking-[0.3em] text-maroon/60">{label}</div>
+            <div className="mt-2 text-xs uppercase tracking-[0.24em] text-maroon/70">{label}</div>
           </div>
         );
       })}

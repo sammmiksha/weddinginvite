@@ -45,7 +45,8 @@ function RsvpColumn({ title, label, contacts, style }: { title: string; label: s
       <ul className="space-y-1.5 sm:space-y-2.5">
         {contacts.map((c) => (
           <li key={c.phone}>
-            <a href={`tel:+91${c.phone}`} className="group block">
+            {/* the touch area reaches 3px into the gaps above and below: 45px tall without moving the layout */}
+            <a href={`tel:+91${c.phone}`} className="group relative block before:absolute before:inset-x-0 before:-inset-y-[3px] before:content-['']">
               <span className="block font-display text-[0.95rem] font-bold uppercase leading-tight text-cream transition-colors group-hover:text-gold-light sm:text-[1.35rem]">
                 {c.name}
               </span>
@@ -174,8 +175,8 @@ export function Finale() {
       />
 
       {/* call to action and the closing line, kept above the fixed bottom navigation */}
-      <div className="absolute inset-x-0 bottom-[96px] z-30 flex justify-center" style={rise(1.1, 16)}>
-        <AddAllToCalendar className="eyebrow flex items-center gap-2 rounded-xl bg-gold-light px-5 py-3 text-[11px] text-maroon-deep shadow-[0_10px_24px_-10px_rgba(0,0,0,0.7)] transition-transform active:scale-95 sm:px-7">
+      <div className="absolute inset-x-0 bottom-[calc(96px+env(safe-area-inset-bottom))] z-30 flex justify-center" style={rise(1.1, 16)}>
+        <AddAllToCalendar className="eyebrow flex min-h-11 items-center gap-2 rounded-xl bg-gold-light px-5 py-3 text-maroon-deep shadow-[0_10px_24px_-10px_rgba(0,0,0,0.7)] transition-transform active:scale-95 sm:px-7">
           Add to calendar <span aria-hidden="true">↗</span>
         </AddAllToCalendar>
       </div>

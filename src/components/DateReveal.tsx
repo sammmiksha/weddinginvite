@@ -192,7 +192,7 @@ function Panel({ label, value, shown, delay }: { label: string; value: string; s
   return (
     <div className="relative w-[30%] max-w-[170px] rounded-[22px] bg-[linear-gradient(170deg,#8E2234,#6A1424_55%,#4E0E1A)] px-1 pb-4 pt-7 text-center shadow-[0_16px_30px_-16px_rgba(60,10,15,0.8),inset_0_1px_0_rgba(255,220,180,0.25)] sm:pb-6 sm:pt-9">
       <div aria-hidden="true" className="pointer-events-none absolute inset-[5px] rounded-[17px] border border-[#D9B262]/55" />
-      <span className="eyebrow absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-[#C99A45] bg-[#FBF5E6] px-3 py-0.5 text-[9px] text-maroon shadow-sm sm:text-[10px]">
+      <span className="eyebrow absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-[#C99A45] bg-[#FBF5E6] px-3 py-0.5 text-maroon shadow-sm">
         {label}
       </span>
       <div className="relative flex h-12 items-center justify-center sm:h-16">

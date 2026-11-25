@@ -136,7 +136,7 @@ export default function App() {
                 {credits.map((c, i) => (
                   <p
                     key={c.label}
-                    className={`${i > 0 ? "mt-2 " : ""}font-display text-[0.6rem] uppercase tracking-[0.22em] text-maroon-deep sm:text-xs`}
+                    className={`${i > 0 ? "mt-2 " : ""}font-display text-xs uppercase tracking-[0.22em] text-maroon-deep`}
                   >
                     {c.label} <span className="font-semibold text-gold">{c.value}</span>
                   </p>

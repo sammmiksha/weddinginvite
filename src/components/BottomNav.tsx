@@ -45,7 +45,7 @@ export function BottomNav() {
       className="fixed inset-x-3 z-[60] mx-auto max-w-xl rounded-full border border-gold/40 bg-maroon-deep/95 shadow-[0_14px_34px_-14px_rgba(60,10,10,0.7)] backdrop-blur-xl"
       style={{ bottom: "calc(env(safe-area-inset-bottom) + 10px)" }}
     >
-      <ul ref={listRef} className="relative mx-auto flex max-w-xl justify-between overflow-x-auto rounded-full px-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <ul ref={listRef} className="relative mx-auto flex max-w-xl justify-between overflow-x-auto rounded-full px-2 [scrollbar-width:none] sm:px-3 [&::-webkit-scrollbar]:hidden">
         {NAV_SECTIONS.map((s) => {
           const isActive = active === s.id;
           return (
@@ -55,7 +55,8 @@ export function BottomNav() {
                 data-id={s.id}
                 onClick={() => document.getElementById(s.id)?.scrollIntoView({ behavior: "smooth", block: "start" })}
                 aria-current={isActive ? "true" : undefined}
-                className={`px-2.5 py-4 text-[10px] uppercase tracking-[0.24em] transition-colors duration-500 ${
+                // 15px title case: all six tabs fit a 360px phone at a readable size (12px capitals would not)
+                className={`px-[5px] py-4 font-display text-[15px] font-semibold leading-none tracking-[0.02em] transition-colors duration-500 sm:px-3 ${
                   isActive ? "text-gold-light" : "text-cream/60 hover:text-cream"
                 }`}
               >
