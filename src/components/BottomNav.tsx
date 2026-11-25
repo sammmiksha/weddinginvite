@@ -1,0 +1,75 @@
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { venues } from "../content";
+
+/** The invitation's sections in page order. */
+const NAV_SECTIONS = [
+  { id: "home", label: "Home" },
+  { id: "venue", label: "Venue" },
+  { id: "itinerary", label: "Events" },
+  { id: "wardrobe", label: "Attire" },
+  { id: "gallery", label: "Gallery" },
+  { id: "weather", label: "Weather" },
+  // the closing page, with both families' RSVP contacts
+  { id: "finale", label: "RSVP" },
+].filter((s) => s.id !== "venue" || venues.length > 0);
+
+export function BottomNav() {
+  const [active, setActive] = useState("home");
+  const listRef = useRef<HTMLUListElement>(null);
+  const [bar, setBar] = useState({ left: 0, width: 0 });
+
+  // one gold underline glides to whichever section is on screen
+  useLayoutEffect(() => {
+    const btn = listRef.current?.querySelector<HTMLElement>(`[data-id="${active}"]`);
+    if (btn) setBar({ left: btn.offsetLeft + 10, width: btn.offsetWidth - 20 });
+  }, [active]);
+
+  useEffect(() => {
+    const onScroll = () => {
+      const line = window.innerHeight * 0.42;
+      let current = NAV_SECTIONS[0].id;
+      for (const s of NAV_SECTIONS) {
+        const el = document.getElementById(s.id);
+        if (el && el.getBoundingClientRect().top <= line) current = s.id;
+      }
+      setActive(current);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  return (
+    <nav
+      aria-label="Section navigation"
+      className="fixed inset-x-3 z-[60] mx-auto max-w-xl rounded-full border border-gold/40 bg-maroon-deep/95 shadow-[0_14px_34px_-14px_rgba(60,10,10,0.7)] backdrop-blur-xl"
+      style={{ bottom: "calc(env(safe-area-inset-bottom) + 10px)" }}
+    >
+      <ul ref={listRef} className="relative mx-auto flex max-w-xl justify-between overflow-x-auto rounded-full px-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {NAV_SECTIONS.map((s) => {
+          const isActive = active === s.id;
+          return (
+            <li key={s.id} className="shrink-0">
+              <button
+                type="button"
+                data-id={s.id}
+                onClick={() => document.getElementById(s.id)?.scrollIntoView({ behavior: "smooth", block: "start" })}
+                aria-current={isActive ? "true" : undefined}
+                className={`px-2.5 py-4 text-[10px] uppercase tracking-[0.24em] transition-colors duration-500 ${
+                  isActive ? "text-gold-light" : "text-cream/60 hover:text-cream"
+                }`}
+              >
+                {s.label}
+              </button>
+            </li>
+          );
+        })}
+        <li
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-2.5 h-[2px] rounded-full bg-gold-light shadow-[0_0_8px_var(--gold-light)] transition-[left,width] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
+          style={{ left: bar.left, width: bar.width }}
+        />
+      </ul>
+    </nav>
+  );
+}

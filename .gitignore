@@ -1,0 +1,19 @@
+node_modules
+dist
+*.tsbuildinfo
+crest/out
+__pycache__
+
+# build outputs
+*.apk
+.ruff_cache
+statue/**/build/
+
+# too large for GitHub (124 MB working file)
+*.blend
+
+# third-party reference sites saved for inspiration
+INSPO/
+
+# unused font files (not part of the site)
+gahaela*.otf

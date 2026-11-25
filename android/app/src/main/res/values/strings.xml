@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Koshal &amp; Krishna</string>
+    <string name="title_activity_main">Koshal &amp; Krishna</string>
+    <string name="package_name">com.koshalkrishna.invite</string>
+    <string name="custom_url_scheme">com.koshalkrishna.invite</string>
+</resources>
