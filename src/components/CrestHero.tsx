@@ -2,6 +2,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { assets, hashtag } from "../content";
 import { useReducedMotion } from "../useScrollProgress";
 import { SplitText } from "./Motion";
+import { VenueScene } from "./VenueScene";
 
 /** Small gold scroll either side of the hashtag. */
 export function Flourish({ mirrored = false }: { mirrored?: boolean }) {
@@ -66,6 +67,31 @@ function useParallax(ref: React.RefObject<HTMLElement | null>, enabled: boolean)
 }
 
 /**
+ * Scroll depth: writes --sy (how far the page has scrolled into the hero, px) so the venue's far layers trail the
+ * crest as it leaves. Only while the hero is on screen, at most once a frame.
+ */
+function useScrollDepth(ref: React.RefObject<HTMLElement | null>, enabled: boolean) {
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !enabled) return;
+    let raf = 0;
+    const write = () => {
+      raf = 0;
+      el.style.setProperty("--sy", `${Math.min(window.scrollY, window.innerHeight * 1.2).toFixed(1)}px`);
+    };
+    const onScroll = () => {
+      if (!raf && window.scrollY < window.innerHeight * 1.3) raf = requestAnimationFrame(write);
+    };
+    write();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(raf);
+    };
+  }, [ref, enabled]);
+}
+
+/**
  * The full first screen of the invitation, built around the couple's crest. After the envelope opens: a warm
  * glow gathers, the crest rises into place and floats, petals begin to drift, and the hashtag is written in;
  * `children` (the Ladkewaale / Ladkiwaale choice) follows on the same screen, no scrolling needed.
@@ -74,6 +100,7 @@ export function CrestHero({ children }: { children: ReactNode }) {
   const stageRef = useRef<HTMLElement>(null);
   const reduced = useReducedMotion();
   useParallax(stageRef, !reduced);
+  useScrollDepth(stageRef, !reduced);
 
   return (
     <section
@@ -82,6 +109,9 @@ export function CrestHero({ children }: { children: ReactNode }) {
       aria-label="Koshal and Krishna's wedding crest"
       className="crest-stage relative z-10 flex min-h-svh flex-col items-center justify-center overflow-hidden px-2 pb-8 pt-10 text-center"
     >
+      {/* the royal courtyard and the mandap that frames the crest */}
+      <VenueScene />
+
       {!reduced && (
         <div aria-hidden="true" className="petals pointer-events-none absolute inset-0">
           {PETALS.map((p, i) => (
@@ -104,10 +134,11 @@ export function CrestHero({ children }: { children: ReactNode }) {
         </div>
       )}
 
+      {/* Ganesh on an ivory medallion at the centre of the mandap's cornice */}
       <img
         src={assets.decor.ganesh}
         alt="Shree Ganeshaya Namah"
-        className="relative h-16 w-auto animate-focus-in [animation-delay:0.3s]"
+        className="relative h-16 w-auto animate-focus-in rounded-full bg-[radial-gradient(closest-side,rgba(251,247,239,0.97)_62%,rgba(251,247,239,0.7)_80%,transparent)] px-5 [animation-delay:0.3s]"
       />
 
       <div className="relative mt-2 w-[min(100vw,calc(100svh-330px),720px)]">
