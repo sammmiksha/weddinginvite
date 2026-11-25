@@ -267,6 +267,26 @@
     filter: blur(0);
   }
 }
+/* the golden halo behind Shiva and Parvati: warm light that settles in with the crest, then breathes slowly */
+.crest-halo {
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse closest-side,
+    rgb(255 226 150 / 0.75),
+    rgb(255 214 120 / 0.42) 45%,
+    rgb(255 214 120 / 0.12) 75%,
+    transparent
+  );
+  animation:
+    fade-in 2.4s ease 1.4s both,
+    halo-breathe 7s ease-in-out 3.8s infinite alternate;
+}
+@keyframes halo-breathe {
+  to {
+    opacity: 0.7;
+    transform: scale(1.04);
+  }
+}
 .crest-glow {
   animation: glow-settle 2.6s cubic-bezier(0.22, 1, 0.36, 1) 0.6s both;
 }

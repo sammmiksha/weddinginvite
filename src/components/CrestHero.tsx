@@ -139,6 +139,8 @@ export function CrestHero({ children }: { children: ReactNode }) {
         />
         {/* the crest's paint, firmed up for the sky */}
         <div className="crest-float relative">
+          {/* a gentle golden halo behind Shiva and Parvati, breathing slowly */}
+          <div aria-hidden="true" className="crest-halo pointer-events-none absolute left-[16%] right-[16%] top-[-3%] h-[42%]" />
           <div className="crest-tilt crest-rise relative">
             <img
               src={assets.decor.crest}
