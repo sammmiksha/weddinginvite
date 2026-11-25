@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { assets, hashtag } from "../content";
 import { useReducedMotion } from "../useScrollProgress";
 import { SplitText } from "./Motion";
@@ -31,13 +31,16 @@ const PETALS = Array.from({ length: 12 }, (_, i) => ({
 }));
 const PETAL_TONES = ["#F2C4C6", "#E7A9B1", "#F7DCD9"];
 
-/** Soft white clouds in the sky above the venue, drifting very slowly; most sit around the crest, not behind it. */
+/**
+ * Soft white clouds in the sky above the venue, drifting very slowly; most sit around the crest, not behind it.
+ * `top` is a share of the whole hero (the sky runs its full height, under the painting).
+ */
 const SKY_CLOUDS = [
-  { left: "-4%", top: "5%", w: "34%", o: 0.9, dur: 110, delay: -30 },
-  { left: "68%", top: "3%", w: "36%", o: 0.85, dur: 130, delay: -70 },
-  { left: "-6%", top: "38%", w: "28%", o: 0.75, dur: 120, delay: -50 },
-  { left: "76%", top: "44%", w: "30%", o: 0.75, dur: 100, delay: -20 },
-  { left: "34%", top: "14%", w: "22%", o: 0.45, dur: 140, delay: -90 },
+  { left: "-4%", top: "2%", w: "34%", o: 0.9, dur: 110, delay: -30 },
+  { left: "68%", top: "1%", w: "36%", o: 0.85, dur: 130, delay: -70 },
+  { left: "-6%", top: "19%", w: "28%", o: 0.75, dur: 120, delay: -50 },
+  { left: "76%", top: "23%", w: "30%", o: 0.75, dur: 100, delay: -20 },
+  { left: "34%", top: "7%", w: "22%", o: 0.45, dur: 140, delay: -90 },
 ];
 
 /**
@@ -82,22 +85,8 @@ function useParallax(ref: React.RefObject<HTMLElement | null>, enabled: boolean)
  */
 export function CrestHero({ children }: { children: ReactNode }) {
   const stageRef = useRef<HTMLElement>(null);
-  const venueRef = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
   useParallax(stageRef, !reduced);
-
-  // the painted sky above the painting reaches down through the painting's faded top edge (14% of its height),
-  // so the painting melts into it with no parchment showing between them
-  useLayoutEffect(() => {
-    const stage = stageRef.current;
-    const venue = venueRef.current;
-    if (!stage || !venue) return;
-    const measure = () => stage.style.setProperty("--venue-top", `${venue.offsetTop + venue.offsetHeight * 0.14}px`);
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(stage);
-    return () => ro.disconnect();
-  }, []);
 
   return (
     <section
@@ -169,7 +158,7 @@ export function CrestHero({ children }: { children: ReactNode }) {
       </p>
 
       {/* the venue: its sky slides up behind the crest so the mandap stands just below the hashtag */}
-      <div ref={venueRef} aria-hidden="true" className="venue-photo">
+      <div aria-hidden="true" className="venue-photo">
         <picture>
           <source media="(max-width: 639px)" srcSet={assets.venue.phone} />
           <img

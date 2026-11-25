@@ -308,19 +308,19 @@
   animation: venue-in 2.4s cubic-bezier(0.22, 1, 0.36, 1) 1.5s both;
 }
 .venue-sky {
+  /* the hero's whole height: the painting (later, opaque) covers it below its own sky, so the sky only shows
+   * above the painting and through the painting's faded top edge; no measuring, nothing to go stale */
   position: absolute;
-  top: 0;
-  left: calc(4.2vw + 2px);
-  right: calc(4.2vw + 2px);
-  height: var(--venue-top, 60vh);
-  /* ends on the painting's own top-edge blue, so where they overlap there is nothing to see */
-  background: linear-gradient(to bottom, #b4cee9, #c2d9f1 75%);
+  inset: 0 calc(4.2vw + 2px);
+  /* settles on the painting's own top-edge blue, so where they overlap there is nothing to see */
+  background: linear-gradient(to bottom, #b4cee9, #c2d9f1 40%);
+  /* fades in under the gold border at the top and out into the parchment at the foot */
   -webkit-mask-image:
-    linear-gradient(to bottom, transparent, #000 calc(2.4svh + 56px)),
+    linear-gradient(to bottom, transparent, #000 80px, #000 calc(100% - 140px), transparent),
     linear-gradient(to right, transparent, #000 3%, #000 97%, transparent);
   -webkit-mask-composite: source-in;
   mask-image:
-    linear-gradient(to bottom, transparent, #000 calc(2.4svh + 56px)),
+    linear-gradient(to bottom, transparent, #000 80px, #000 calc(100% - 140px), transparent),
     linear-gradient(to right, transparent, #000 3%, #000 97%, transparent);
   mask-composite: intersect;
   animation: fade-in 1.6s ease 0.2s both;
