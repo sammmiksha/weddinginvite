@@ -17,3 +17,6 @@ INSPO/
 
 # unused font files (not part of the site)
 gahaela*.otf
+
+# audit screenshots (local review only)
+audit/screens/
