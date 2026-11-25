@@ -28,6 +28,14 @@ export const assets = {
     crest: a("decor/crest-core.webp"),
     ganesh: a("decor/ganesh.webp"),
   },
+  /**
+   * The venue painting behind the crest (venue/build_venue.py): the whole painting at two widths, and a crop
+   * centred on the mandap for phones. Its sky reaches the mandap's canopy at 46.5% of its height.
+   */
+  venue: {
+    wide: [a("venue/mandap-wide-1600.webp"), a("venue/mandap-wide-2400.webp")] as const,
+    phone: a("venue/mandap-phone-800.webp"),
+  },
   /** The royal elephant from the previous crest, on its own (crest/build_crest.py), flanking the date reveal. */
   elephant: a("elephant.webp"),
   song: a("wedding-song.mp3"),

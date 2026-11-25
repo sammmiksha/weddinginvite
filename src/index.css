@@ -282,6 +282,75 @@
     transform: translateY(-7px);
   }
 }
+/* ---- the venue under the crest (CrestHero.tsx) ----
+ * The painting (venue/build_venue.py) is pulled up by the depth of its sky (46.5% of its height), so its mandap
+ * stands just under the hashtag and its sky lies behind the crest; .venue-sky carries that sky on up behind
+ * Ganesh, starting from the painting's own top colour. Both stay inside the page's gold border and feather
+ * into its parchment at the edges. */
+.venue-photo {
+  --pw: calc(100vw - 8.4vw - 4px);
+  --ratio: 1.7708;
+  position: relative;
+  z-index: 0;
+  flex: none;
+  width: var(--pw);
+  aspect-ratio: var(--ratio);
+  margin-top: calc(var(--pw) / var(--ratio) * -0.465 + 14px);
+  /* top: melts into the extended sky (no seam); sides: into the parchment; foot: into the page below */
+  -webkit-mask-image:
+    linear-gradient(to bottom, transparent, #000 14%, #000 82%, transparent),
+    linear-gradient(to right, transparent, #000 3%, #000 97%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to bottom, transparent, #000 14%, #000 82%, transparent),
+    linear-gradient(to right, transparent, #000 3%, #000 97%, transparent);
+  mask-composite: intersect;
+  animation: venue-in 2.4s cubic-bezier(0.22, 1, 0.36, 1) 1.5s both;
+}
+.venue-sky {
+  position: absolute;
+  top: 0;
+  left: calc(4.2vw + 2px);
+  right: calc(4.2vw + 2px);
+  height: var(--venue-top, 60vh);
+  /* ends on the painting's own top-edge blue, so where they overlap there is nothing to see */
+  background: linear-gradient(to bottom, #b4cee9, #c2d9f1 75%);
+  -webkit-mask-image:
+    linear-gradient(to bottom, transparent, #000 calc(2.4svh + 56px)),
+    linear-gradient(to right, transparent, #000 3%, #000 97%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to bottom, transparent, #000 calc(2.4svh + 56px)),
+    linear-gradient(to right, transparent, #000 3%, #000 97%, transparent);
+  mask-composite: intersect;
+  animation: fade-in 1.6s ease 0.2s both;
+}
+/* the choice of side sits on the pool's lower half, on a soft pool of ivory light so it reads over the water */
+.venue-choice {
+  margin-top: calc(var(--pw, 92vw) / 1.7708 * -0.2);
+}
+.venue-choice::before {
+  content: "";
+  position: absolute;
+  inset: -24px -10%;
+  z-index: -1;
+  background: radial-gradient(ellipse closest-side, rgb(251 246 236 / 0.85), rgb(251 246 236 / 0.4) 60%, transparent);
+}
+@keyframes venue-in {
+  from {
+    opacity: 0;
+    transform: translateY(32px) scale(1.03);
+  }
+}
+/* phones: a crop centred on the mandap, so it stays large on a narrow screen */
+@media (max-width: 639px) {
+  .venue-photo {
+    --ratio: 0.779;
+  }
+  .venue-choice {
+    margin-top: calc(var(--pw, 92vw) / 0.779 * -0.18);
+  }
+}
 .petals {
   animation: fade-in 2s ease 2.2s both;
 }

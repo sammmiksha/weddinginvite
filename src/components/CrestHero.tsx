@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import { assets, hashtag } from "../content";
 import { useReducedMotion } from "../useScrollProgress";
 import { SplitText } from "./Motion";
@@ -66,24 +66,42 @@ function useParallax(ref: React.RefObject<HTMLElement | null>, enabled: boolean)
 }
 
 /**
- * The full first screen of the invitation, built around the couple's crest. After the envelope opens: a warm
- * glow gathers, the crest rises into place and floats, petals begin to drift, and the hashtag is written in;
- * `children` (the Ladkewaale / Ladkiwaale choice) follows on the same screen, no scrolling needed.
+ * The first screen of the invitation: the couple's crest floating in the sky above a royal mandap. After the
+ * envelope opens: the sky gathers, the crest rises into place and floats, petals begin to drift, the hashtag is
+ * written in, and the venue painting rises beneath it — its sky runs up behind the crest, the mandap stands just
+ * under the hashtag, and `children` (the Ladkewaale / Ladkiwaale choice) rest on its lotus pool.
  */
 export function CrestHero({ children }: { children: ReactNode }) {
   const stageRef = useRef<HTMLElement>(null);
+  const venueRef = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
   useParallax(stageRef, !reduced);
+
+  // the painted sky above the painting reaches down through the painting's faded top edge (14% of its height),
+  // so the painting melts into it with no parchment showing between them
+  useLayoutEffect(() => {
+    const stage = stageRef.current;
+    const venue = venueRef.current;
+    if (!stage || !venue) return;
+    const measure = () => stage.style.setProperty("--venue-top", `${venue.offsetTop + venue.offsetHeight * 0.14}px`);
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(stage);
+    return () => ro.disconnect();
+  }, []);
 
   return (
     <section
       ref={stageRef}
       id="home"
       aria-label="Koshal and Krishna's wedding crest"
-      className="crest-stage relative z-10 flex min-h-svh flex-col items-center justify-center overflow-hidden px-2 pb-8 pt-10 text-center"
+      className="crest-stage relative z-10 flex min-h-svh flex-col items-center overflow-hidden px-2 pb-8 pt-10 text-center"
     >
+      {/* the painting's sky, carried up behind Ganesh and the crest */}
+      <div aria-hidden="true" className="venue-sky" />
+
       {!reduced && (
-        <div aria-hidden="true" className="petals pointer-events-none absolute inset-0">
+        <div aria-hidden="true" className="petals pointer-events-none absolute inset-0 z-20">
           {PETALS.map((p, i) => (
             <span
               key={i}
@@ -107,14 +125,14 @@ export function CrestHero({ children }: { children: ReactNode }) {
       <img
         src={assets.decor.ganesh}
         alt="Shree Ganeshaya Namah"
-        className="relative h-16 w-auto animate-focus-in [animation-delay:0.3s]"
+        className="relative z-10 h-16 w-auto animate-focus-in [animation-delay:0.3s]"
       />
 
-      <div className="relative mt-2 w-[min(100vw,calc(100svh-330px),720px)]">
+      <div className="relative z-10 mt-2 w-[min(100vw,calc(100svh-330px),720px)]">
         {/* the warm light that gathers behind the crest before it arrives */}
         <div
           aria-hidden="true"
-          className="crest-depth-mid crest-glow pointer-events-none absolute -inset-[10%] rounded-full bg-[radial-gradient(closest-side,rgba(255,250,236,0.9),rgba(250,236,206,0.4)_60%,transparent)]"
+          className="crest-depth-mid crest-glow pointer-events-none absolute -inset-[8%] rounded-full bg-[radial-gradient(closest-side,rgba(255,251,240,0.62),rgba(250,240,220,0.25)_60%,transparent)]"
         />
         {/* the crest's paint, lifted off its paper: it lands on the page's own paper */}
         <div className="crest-float relative">
@@ -130,13 +148,29 @@ export function CrestHero({ children }: { children: ReactNode }) {
         </div>
       </div>
 
-      <p className="relative mt-1 flex items-center justify-center gap-3 font-display text-2xl italic tracking-wide text-forest sm:text-3xl">
+      <p className="relative z-10 mt-1 flex items-center justify-center gap-3 font-display text-2xl italic tracking-wide text-forest sm:text-3xl">
         <Flourish />
         <SplitText text={hashtag} by="char" delay={2.9} stagger={0.04} />
         <Flourish mirrored />
       </p>
 
-      {children}
+      {/* the venue: its sky slides up behind the crest so the mandap stands just below the hashtag */}
+      <div ref={venueRef} aria-hidden="true" className="venue-photo">
+        <picture>
+          <source media="(max-width: 639px)" srcSet={assets.venue.phone} />
+          <img
+            src={assets.venue.wide[0]}
+            srcSet={`${assets.venue.wide[0]} 1600w, ${assets.venue.wide[1]} 2400w`}
+            sizes="92vw"
+            alt=""
+            decoding="async"
+            className="block h-full w-full object-cover"
+          />
+        </picture>
+      </div>
+
+      {/* the choice of side rests on the lotus pool */}
+      <div className="venue-choice relative z-10 flex w-full flex-col items-center">{children}</div>
     </section>
   );
 }
