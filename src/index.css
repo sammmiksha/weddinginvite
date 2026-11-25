@@ -325,6 +325,25 @@
   mask-composite: intersect;
   animation: fade-in 1.6s ease 0.2s both;
 }
+/* soft cumulus puffs in the painted sky, drifting a few percent either way over minutes */
+.sky-cloud {
+  position: absolute;
+  aspect-ratio: 2.6;
+  background:
+    radial-gradient(ellipse 30% 42% at 26% 64%, rgb(255 255 255 / 0.95), transparent 72%),
+    radial-gradient(ellipse 30% 56% at 50% 44%, rgb(255 255 255 / 0.95), transparent 72%),
+    radial-gradient(ellipse 26% 40% at 74% 60%, rgb(255 255 255 / 0.9), transparent 72%),
+    radial-gradient(ellipse 48% 26% at 50% 78%, rgb(255 255 255 / 0.7), transparent 75%);
+  animation: sky-drift linear infinite alternate;
+}
+@keyframes sky-drift {
+  from {
+    transform: translateX(-8%);
+  }
+  to {
+    transform: translateX(8%);
+  }
+}
 /* the choice of side sits on the pool's lower half, on a soft pool of ivory light so it reads over the water */
 .venue-choice {
   margin-top: calc(var(--pw, 92vw) / 1.7708 * -0.2);

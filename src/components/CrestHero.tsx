@@ -31,6 +31,15 @@ const PETALS = Array.from({ length: 12 }, (_, i) => ({
 }));
 const PETAL_TONES = ["#F2C4C6", "#E7A9B1", "#F7DCD9"];
 
+/** Soft white clouds in the sky above the venue, drifting very slowly; most sit around the crest, not behind it. */
+const SKY_CLOUDS = [
+  { left: "-4%", top: "5%", w: "34%", o: 0.9, dur: 110, delay: -30 },
+  { left: "68%", top: "3%", w: "36%", o: 0.85, dur: 130, delay: -70 },
+  { left: "-6%", top: "38%", w: "28%", o: 0.75, dur: 120, delay: -50 },
+  { left: "76%", top: "44%", w: "30%", o: 0.75, dur: 100, delay: -20 },
+  { left: "34%", top: "14%", w: "22%", o: 0.45, dur: 140, delay: -90 },
+];
+
 /**
  * Desktop pointer parallax: writes --px/--py (−1…1, eased) on the stage so CSS can tilt the crest a few degrees,
  * shift the glow behind it, and slide the light across the artwork. Only on fine pointers
@@ -98,7 +107,11 @@ export function CrestHero({ children }: { children: ReactNode }) {
       className="crest-stage relative z-10 flex min-h-svh flex-col items-center overflow-hidden px-2 pb-8 pt-10 text-center"
     >
       {/* the painting's sky, carried up behind Ganesh and the crest */}
-      <div aria-hidden="true" className="venue-sky" />
+      <div aria-hidden="true" className="venue-sky">
+        {SKY_CLOUDS.map((c, i) => (
+          <span key={i} className="sky-cloud" style={{ left: c.left, top: c.top, width: c.w, opacity: c.o, animationDuration: `${c.dur}s`, animationDelay: `${c.delay}s` }} />
+        ))}
+      </div>
 
       {!reduced && (
         <div aria-hidden="true" className="petals pointer-events-none absolute inset-0 z-20">
@@ -129,12 +142,13 @@ export function CrestHero({ children }: { children: ReactNode }) {
       />
 
       <div className="relative z-10 mt-2 w-[min(100vw,calc(100svh-330px),720px)]">
-        {/* the warm light that gathers behind the crest before it arrives */}
+        {/* faint daylight that gathers behind the crest before it arrives: sky-white, not paper, so the crest reads
+            as painted on the sky */}
         <div
           aria-hidden="true"
-          className="crest-depth-mid crest-glow pointer-events-none absolute -inset-[8%] rounded-full bg-[radial-gradient(closest-side,rgba(255,251,240,0.62),rgba(250,240,220,0.25)_60%,transparent)]"
+          className="crest-depth-mid crest-glow pointer-events-none absolute -inset-[6%] rounded-full bg-[radial-gradient(closest-side,rgba(255,255,255,0.32),rgba(255,255,255,0.1)_60%,transparent)]"
         />
-        {/* the crest's paint, lifted off its paper: it lands on the page's own paper */}
+        {/* the crest's paint, firmed up for the sky */}
         <div className="crest-float relative">
           <div className="crest-tilt crest-rise relative">
             <img

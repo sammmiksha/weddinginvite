@@ -25,7 +25,8 @@ export const assets = {
    * lifted off its paper so it lands on the page's own, and the Ganesh blessing in the crest's forest green.
    */
   decor: {
-    crest: a("decor/crest-core.webp"),
+    /** crest-core with its paint firmed up and colours enriched for the blue sky (crest/decor/build_crest_sky.py) */
+    crest: a("decor/crest-sky.webp"),
     ganesh: a("decor/ganesh.webp"),
   },
   /**
