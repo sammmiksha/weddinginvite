@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Short phone screens (iPhone SE and the like): tighter vertical spacing where a section must fit one screen. */
+@custom-variant short (@media (max-height: 740px));
+
 /* Great Vibes: the flowing script for the couple's names and the opening "You are invited"; self-hosted from
  * public/fonts (Latin subset of the TTF beside it). Everything else is Cormorant Garamond. */
 @font-face {
@@ -16,12 +19,28 @@
   --background: oklch(93% 0.021 130);
   --foreground: oklch(32% 0.03 130);
   --muted-foreground: oklch(48% 0.03 130);
-  --gold: oklch(68% 0.11 82);
-  --gold-light: oklch(82% 0.09 88);
+
+  /* the royal palette: burgundies for grounds and accents, champagne golds for ornament, warm ivory for text */
+  --royal-burgundy: #2d080f; /* deepest ground */
+  --wine: #3a0c13; /* secondary surfaces */
+  --crimson: #610c10; /* navigation and accents */
+  --champagne: #d9bb7d; /* decorative elements */
+  --ivory: #f8f0e8; /* primary text on the burgundies */
+  --gold-muted: #c9a66b; /* borders and icons */
+  --maroon-shadow: #280008; /* shadows and depth */
+  --rose-bronze: #55312a; /* subtle decorative details */
+  --champagne-soft: #e8d6ad; /* secondary text on the burgundies */
+  --warm-black: #0d090a; /* deep shadows */
+
+  --gold: var(--gold-muted);
+  --gold-light: var(--champagne);
   --gold-deep: oklch(55% 0.1 72);
-  --cream: oklch(97% 0.013 95);
-  --maroon: oklch(42% 0.14 27);
-  --maroon-deep: oklch(32% 0.12 25);
+  --cream: var(--ivory);
+  /* text and line accents on the ivory pages: the palette's crimson and wine hues, kept at the lightness the old
+   * maroons had, so headings and names read as rich red rather than near-black on the light ground; the exact
+   * palette shades go on the burgundy surfaces (navigation, plaques, frames, scroll, overlays) */
+  --maroon: oklch(40% 0.14 24);
+  --maroon-deep: oklch(32% 0.12 22);
   /* the crest's forest green, for the lettering beside it on the opening screen */
   --forest: #2f4a33;
   --font-body: "Cormorant Garamond", Georgia, serif;
@@ -29,6 +48,15 @@
   --font-script: "Great Vibes", "Cormorant Garamond", cursive;
   /* small engraved capitals for the family page's section headings */
   --font-caps: "Cinzel", "Cormorant Garamond", serif;
+}
+
+/* The opening (envelope and crest hero) and the closing RSVP page keep the colours they were designed in. */
+.palette-classic {
+  --gold: oklch(68% 0.11 82);
+  --gold-light: oklch(82% 0.09 88);
+  --cream: oklch(97% 0.013 95);
+  --maroon: oklch(42% 0.14 27);
+  --maroon-deep: oklch(32% 0.12 25);
 }
 
 @theme inline {
@@ -42,6 +70,13 @@
   --color-forest: var(--forest);
   --color-maroon: var(--maroon);
   --color-maroon-deep: var(--maroon-deep);
+  --color-crimson: var(--crimson);
+  --color-royal-burgundy: var(--royal-burgundy);
+  --color-wine: var(--wine);
+  --color-champagne: var(--champagne);
+  --color-champagne-soft: var(--champagne-soft);
+  --color-ivory: var(--ivory);
+  --color-rose-bronze: var(--rose-bronze);
 
   --animate-rise: rise-in 1s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-focus-in: focus-in 1.8s cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -100,6 +135,37 @@
   color: #f6dc96;
   -webkit-text-stroke: 0.6px #f6dc96;
   filter: drop-shadow(0 2px 6px rgba(20, 4, 6, 0.65)) drop-shadow(0 0 1px rgba(20, 4, 6, 0.5));
+}
+
+/* The names on the invitation scroll: gilt, a pale highlight across the top of each stroke deepening to old
+ * gold, with the same dark halo; padded so the script's swashes stay inside the painted box. */
+@utility text-name-gilt {
+  padding: 0.05em 0.35em 0.12em;
+  background: linear-gradient(180deg, #fff3c9 0%, #f6d98c 34%, #d9ae55 60%, #f2d58e 80%, #c4964a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-stroke: 0.5px rgb(246 220 150 / 0.85);
+  filter: drop-shadow(0 2px 5px rgba(20, 4, 6, 0.7)) drop-shadow(0 0 1px rgba(20, 4, 6, 0.5));
+}
+
+/* A slow band of light drifting across the open invitation scroll (InvitationScroll.tsx). */
+.scroll-sheen {
+  position: absolute;
+  inset: 0 -60%;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent 38%, rgba(255, 214, 190, 0.07) 50%, transparent 62%);
+  animation:
+    fade-in 2s ease both,
+    scroll-sheen 16s ease-in-out infinite alternate;
+}
+@keyframes scroll-sheen {
+  from {
+    transform: translateX(-28%);
+  }
+  to {
+    transform: translateX(28%);
+  }
 }
 
 @keyframes rise-in {
@@ -267,14 +333,14 @@
     filter: blur(0);
   }
 }
-/* the golden halo behind Shiva and Parvati: warm light that settles in with the crest, then breathes slowly */
+/* soft sky-white mist gathered under Shiva and Parvati, so they rise out of a cloud rather than sit on a glow;
+ * settles in with the crest, then breathes slowly */
 .crest-halo {
-  border-radius: 50%;
   background: radial-gradient(
-    ellipse closest-side,
-    rgb(255 226 150 / 0.75),
-    rgb(255 214 120 / 0.42) 45%,
-    rgb(255 214 120 / 0.12) 75%,
+    ellipse 46% 28% at 50% 70%,
+    rgb(255 255 255 / 0.72),
+    rgb(255 255 255 / 0.38) 45%,
+    rgb(255 255 255 / 0.1) 75%,
     transparent
   );
   animation:
@@ -452,17 +518,17 @@
   clip-path: polygon(var(--c) 0, calc(100% - var(--c)) 0, 100% var(--c), 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, var(--c) 100%, 0 calc(100% - var(--c)), 0 var(--c));
 }
 .date-plaque__gold {
-  background: linear-gradient(160deg, #f2d489, #b8862f 45%, #e8c677 70%, #9c7a2c);
+  background: linear-gradient(160deg, #f2dda6, var(--gold-muted) 45%, var(--champagne-soft) 70%, #9a7a45);
 }
 .date-plaque__ground {
   --c: calc(var(--cut) - 1px);
   inset: 2px;
-  background: linear-gradient(170deg, #8e2234, #6a1424 55%, #4e0e1a);
+  background: linear-gradient(170deg, #7a1a20, var(--crimson) 55%, var(--wine));
 }
 .date-plaque__rule {
   --c: calc(var(--cut) - 3px);
   inset: 6px;
-  background: rgb(217 178 98 / 0.65);
+  background: rgb(217 187 125 / 0.65);
 }
 .date-plaque__ground--inner {
   --c: calc(var(--cut) - 3.5px);
@@ -484,7 +550,7 @@
   line-height: 1;
   letter-spacing: 0.04em;
   white-space: nowrap;
-  color: #f6dc96;
+  color: var(--champagne-soft);
   filter: drop-shadow(0 8px 10px rgb(60 10 15 / 0.35));
   transition: transform 0.2s ease;
 }
@@ -503,15 +569,15 @@
   clip-path: polygon(var(--c) 0, calc(100% - var(--c)) 0, 100% 50%, calc(100% - var(--c)) 100%, var(--c) 100%, 0 50%);
 }
 .plaque-btn__gold {
-  background: linear-gradient(180deg, #f2d489, #b8862f 50%, #e8c677);
+  background: linear-gradient(180deg, #f2dda6, var(--gold-muted) 50%, var(--champagne-soft));
 }
 .plaque-btn__ground {
   inset: 2px 3px;
-  background: linear-gradient(180deg, #8e2234, #5e1422);
+  background: linear-gradient(180deg, #7a1a20, var(--crimson));
 }
 .plaque-btn__rule {
   inset: 5px 7px;
-  background: rgb(217 178 98 / 0.65);
+  background: rgb(217 187 125 / 0.65);
 }
 .plaque-btn__ground--inner {
   inset: 6px 8px;
@@ -569,7 +635,7 @@
   width: 16px;
   height: 16px;
   margin-top: -3px;
-  border: 3px solid #e2b65a;
+  border: 3px solid var(--champagne);
   border-radius: 50%;
   box-shadow: 0 2px 3px rgb(40 0 15 / 0.4), inset 0 1px 2px rgb(40 0 15 / 0.35);
 }
@@ -584,14 +650,14 @@
 }
 .gframe__cord path {
   fill: none;
-  stroke: #8e2234;
+  stroke: var(--crimson);
   stroke-width: 3;
   stroke-linecap: round;
   vector-effect: non-scaling-stroke;
 }
 /* a thin gold dash over each cord: the twist of silk */
 .gframe__cord .gframe__twist {
-  stroke: #e9c77a;
+  stroke: var(--champagne);
   stroke-width: 1.2;
   stroke-dasharray: 2 4;
 }
@@ -611,7 +677,7 @@
   width: var(--frame-depth);
   transform-origin: left center;
   transform: rotateY(90deg);
-  background: linear-gradient(to right, #5e1422, #2c0810);
+  background: linear-gradient(to right, var(--wine), var(--royal-burgundy));
 }
 .gframe__side--right {
   inset-block: 0;
@@ -619,7 +685,7 @@
   width: var(--frame-depth);
   transform-origin: right center;
   transform: rotateY(-90deg);
-  background: linear-gradient(to left, #4e0e1a, #25060c);
+  background: linear-gradient(to left, var(--wine), var(--maroon-shadow));
 }
 .gframe__side--top {
   inset-inline: 0;
@@ -627,7 +693,7 @@
   height: var(--frame-depth);
   transform-origin: center top;
   transform: rotateX(-90deg);
-  background: linear-gradient(to bottom, #741b2c, #3a0a14);
+  background: linear-gradient(to bottom, var(--crimson), var(--wine));
 }
 .gframe__side--bottom {
   inset-inline: 0;
@@ -635,15 +701,15 @@
   height: var(--frame-depth);
   transform-origin: center bottom;
   transform: rotateX(90deg);
-  background: #2c0810;
+  background: var(--royal-burgundy);
 }
 /* the moulding, lit from the top left: four border colours on true mitres give a bevelled frame */
 .gframe__face {
   position: relative;
   border: 16px solid;
-  border-color: #8e2234 #4e0e1a #3a0a14 #6a1424;
+  border-color: #7a1a20 var(--wine) var(--royal-burgundy) var(--crimson);
   box-shadow:
-    0 0 0 1px #2c0810,
+    0 0 0 1px var(--royal-burgundy),
     14px 22px 28px rgb(40 0 15 / 0.3),
     4px 6px 8px rgb(40 0 15 / 0.2);
 }
@@ -651,7 +717,7 @@
 .gframe__lip {
   position: relative;
   border: 5px solid;
-  border-color: #9c7a2c #e2b65a #f0cf86 #b38a38;
+  border-color: #9a7a45 var(--gold-muted) var(--champagne-soft) #b08f58;
 }
 .gframe__lip::after {
   content: "";
@@ -664,7 +730,7 @@
 .gframe__mat {
   margin: 0;
   padding: 16px 16px 0;
-  background: linear-gradient(#f8ecd8, #efdcc1);
+  background: linear-gradient(var(--ivory), #f0e2cc);
   box-shadow: inset 0 3px 7px rgb(60 10 20 / 0.35), inset 3px 0 5px rgb(60 10 20 / 0.2);
 }
 /* the window cut in the mat: a pale bevel round the photo, sunk a little behind it */
@@ -672,10 +738,10 @@
   position: relative;
   overflow: hidden;
   aspect-ratio: 3 / 4;
-  background: #e6d3bd;
+  background: #ecdcc6;
   box-shadow:
-    0 0 0 3px #fbf1e3,
-    0 0 0 4px #d9bf9f,
+    0 0 0 3px #fcf7f1,
+    0 0 0 4px var(--champagne),
     inset 0 2px 8px rgb(40 0 15 / 0.35);
 }
 .gframe__photo img {
@@ -695,11 +761,11 @@
   white-space: nowrap;
   line-height: 1.25;
   text-align: center;
-  color: #5e1422;
+  color: var(--crimson);
 }
 /* the turned rail: a gold highlight along its top, rolling to deep maroon underneath */
 .gallery-rail {
-  background: linear-gradient(to bottom, #f6dc96 0%, #b4842f 18%, #8e2234 45%, #5e1422 75%, #3a0a14 100%);
+  background: linear-gradient(to bottom, var(--champagne-soft) 0%, var(--gold-muted) 18%, #7a1a20 45%, var(--crimson) 75%, var(--wine) 100%);
   box-shadow: 0 14px 22px rgb(40 0 15 / 0.22);
 }
 
@@ -771,7 +837,7 @@
   letter-spacing: 0.18em;
   text-transform: uppercase;
   white-space: nowrap;
-  color: #fbf3e4;
+  color: var(--ivory);
   transition:
     background-color 0.3s,
     color 0.3s;
@@ -785,8 +851,8 @@
 }
 .ward-pill--on,
 .ward-pill--on:hover {
-  background: #fbf3e4;
-  color: #3a1410;
+  background: var(--ivory);
+  color: var(--wine);
 }
 /* the touch area reaches 44px tall, beyond the slimmer pill */
 .ward-pill::after {
@@ -813,7 +879,7 @@
   font-family: var(--font-script);
   font-size: 1.9rem;
   line-height: 1.2;
-  color: #fbf3e4;
+  color: var(--ivory);
   text-shadow: 0 2px 12px rgb(14 4 6 / 0.35);
 }
 @media (max-width: 1100px) {
@@ -837,7 +903,7 @@
   font-family: var(--font-script);
   font-size: clamp(1.9rem, 2.6vw, 2.5rem);
   line-height: 1.15;
-  color: #f1dcac;
+  color: var(--champagne-soft);
   text-shadow: 0 2px 14px rgb(14 4 6 / 0.35);
 }
 .ward-guide {
@@ -855,7 +921,7 @@
   font-weight: 600;
   letter-spacing: 0.26em;
   text-transform: uppercase;
-  color: #e9cf98;
+  color: var(--champagne);
 }
 .ward-guide dd {
   margin: 0.1rem 0 0;
@@ -875,8 +941,8 @@
   height: 44px;
   padding: 0 20px 0 24px;
   border-radius: 999px;
-  background: #fbf3e4;
-  color: #3a1410;
+  background: var(--ivory);
+  color: var(--wine);
   font-family: var(--font-caps);
   font-size: 12px;
   font-weight: 600;
@@ -891,9 +957,9 @@
 
 /* ---- family page (Regards.tsx): the welcome as a royal invitation panel ---- */
 .fam {
-  --fam-gold: #cfa95f;
-  --fam-champagne: #e8d1a0;
-  --fam-ivory: #f5ead9;
+  --fam-gold: var(--gold-muted);
+  --fam-champagne: var(--champagne-soft);
+  --fam-ivory: var(--ivory);
   --fam-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 /* deep burgundy, lit a little from above and the centre, with layered contact, mid and far shadows */
@@ -903,8 +969,8 @@
   color: var(--fam-ivory);
   background:
     radial-gradient(ellipse 70% 40% at 50% 0%, rgb(255 214 150 / 0.08), transparent 72%),
-    radial-gradient(ellipse 85% 60% at 50% 42%, oklch(0.37 0.13 24), transparent 78%),
-    linear-gradient(172deg, oklch(0.33 0.125 24), oklch(0.255 0.1 22));
+    radial-gradient(ellipse 85% 60% at 50% 42%, #7a1a20, transparent 78%),
+    linear-gradient(172deg, #661218, #3f0d15);
   box-shadow:
     inset 0 1px 0 rgb(255 225 170 / 0.14),
     inset 0 0 70px rgb(20 2 6 / 0.35),

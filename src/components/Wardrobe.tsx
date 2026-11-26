@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { wardrobe } from "../content";
-import { pinnedProgress } from "../useScrollProgress";
+import { dwell, pinnedProgress } from "../useScrollProgress";
 
 const n = wardrobe.length;
 const pad = (k: number) => String(k).padStart(2, "0");
 const clampCard = (k: number) => Math.max(0, Math.min(n - 1, k));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
-/** Tablets and up get the pinned, scroll-driven stage; phones swipe it natively instead. */
+/** Tablets and up lay the stage out wide, with the guidance beside the posters; phones stack it. */
 const WIDE_QUERY = "(min-width: 768px)";
 const subscribeWide = (onChange: () => void) => {
   const mq = window.matchMedia(WIDE_QUERY);
@@ -19,7 +19,7 @@ const useWide = () => useSyncExternalStore(subscribeWide, () => window.matchMedi
 
 /** Catch-up time constant (ms) that smooths mouse-wheel steps; it settles exactly on the scroll position. */
 const SCRUB_MS = 90;
-/** Page scroll per look on wide screens, in svh. */
+/** Page scroll per look, in svh. */
 const SCROLL_SVH = 70;
 
 /** The function days, for the pills: each jumps to that day's first look. */
@@ -113,9 +113,9 @@ const SLOT_MAX = 5;
  * smaller to its right, its name written huge and faint behind it, and the whole stage takes the look's colour.
  * It only ever moves when the guest scrolls.
  *
- * - Tablet and desktop: the section pins while the page scrolls past it, the scroll position driving the queue
- *   (smoothed a little for wheel steps); once the last look is in front the pin releases.
- * - Phones: a native horizontal swipe over the posters drives the same layout; vertical scrolling is never captured.
+ * The section pins while the page scrolls past it, the scroll position driving the queue sideways (smoothed a
+ * little for wheel steps); once the last look is in front the pin releases. On phones each look rests in front
+ * for a stretch of the scroll before the next slides in, so stopping anywhere lands on a whole look.
  *
  * The day pills and arrows scroll to a look; Discover (or tapping the poster in front) opens it in full with the
  * women's and men's guidance.
@@ -124,8 +124,6 @@ export function Wardrobe() {
   const wide = useWide();
   const sectionRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
-  /** phones: the transparent horizontal scroller laid over the posters */
-  const swipeRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const ghostRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const barRef = useRef<HTMLDivElement>(null);
@@ -215,15 +213,15 @@ export function Wardrobe() {
     return () => ro.disconnect();
   }, [wide, paint]);
 
-  // tablet & desktop: the page's own scroll position drives the stage
+  // the page's own scroll position drives the stage; phones rest on each look before easing to the next
   useEffect(() => {
-    if (!wide) return;
     let raf = 0;
     let last = 0;
     let shown = -1;
     const target = () => {
       const el = sectionRef.current;
-      return el ? pinnedProgress(el.getBoundingClientRect(), window.innerHeight) * (n - 1) : 0;
+      const u = el ? pinnedProgress(el.getBoundingClientRect(), window.innerHeight) * (n - 1) : 0;
+      return wide ? u : dwell(u);
     };
     const tick = (now: number) => {
       const t = target();
@@ -252,38 +250,12 @@ export function Wardrobe() {
     };
   }, [wide, paint]);
 
-  // phones: the swipe layer's native horizontal scroll drives the same layout
-  useEffect(() => {
-    const sw = swipeRef.current;
-    if (wide || !sw) return;
-    let raf = 0;
-    const update = () => {
-      raf = 0;
-      paint(sw.clientWidth ? sw.scrollLeft / sw.clientWidth : 0);
-    };
-    const kick = () => {
-      raf ||= requestAnimationFrame(update);
-    };
-    update();
-    sw.addEventListener("scroll", kick, { passive: true });
-    return () => {
-      cancelAnimationFrame(raf);
-      sw.removeEventListener("scroll", kick);
-    };
-  }, [wide, paint]);
-
-  /** Scrolls (never animates on its own) to look `k`: the page on wide screens, the swipe layer on phones. */
+  /** Scrolls the page (the stage never animates on its own) to where look `k` stands in front. */
   const go = (k: number) => {
-    const to = clampCard(k);
-    if (wide) {
-      const el = sectionRef.current;
-      if (!el) return;
-      const top = el.getBoundingClientRect().top + window.scrollY;
-      window.scrollTo({ top: top + (to / Math.max(1, n - 1)) * (el.offsetHeight - window.innerHeight), behavior: "smooth" });
-    } else {
-      const sw = swipeRef.current;
-      sw?.scrollTo({ left: to * sw.clientWidth, behavior: "smooth" });
-    }
+    const el = sectionRef.current;
+    if (!el) return;
+    const top = el.getBoundingClientRect().top + window.scrollY;
+    window.scrollTo({ top: top + (clampCard(k) / Math.max(1, n - 1)) * (el.offsetHeight - window.innerHeight), behavior: "smooth" });
   };
   const pick = (i: number) => (i === active ? setOpen(true) : go(i));
 
@@ -296,7 +268,7 @@ export function Wardrobe() {
     <div
       ref={stageRef}
       className={`ward-stage relative isolate overflow-hidden rounded-[22px] text-[#fbf3e4] ${
-        wide ? "h-full w-full" : "mx-auto h-[min(calc(100svh-150px),760px)] min-h-[560px] w-[calc(100%-9vw)]"
+        wide ? "h-full w-full" : "mx-auto min-h-0 w-[calc(100%-9vw)] flex-1"
       }`}
     >
       {/* the look's name, huge and faint behind the posters */}
@@ -330,24 +302,6 @@ export function Wardrobe() {
           <img src={card.poster} alt={`${card.name} wardrobe guide: ${card.attire}`} loading={i < 2 ? "eager" : "lazy"} draggable={false} width={900} height={1600} />
         </button>
       ))}
-
-      {/* phones: a transparent native scroller over the posters, one screen-width per look */}
-      {!wide && (
-        <div
-          ref={swipeRef}
-          aria-hidden="true"
-          className="absolute inset-x-0 top-[var(--band-top)] z-30 flex h-[var(--ch)] snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-          onClick={(e) => {
-            // a tap goes to the poster underneath
-            const hit = document.elementsFromPoint(e.clientX, e.clientY).find((el) => el instanceof HTMLButtonElement && cardRefs.current.includes(el));
-            if (hit) pick(cardRefs.current.indexOf(hit as HTMLButtonElement));
-          }}
-        >
-          {wardrobe.map((l) => (
-            <div key={l.key} className="h-full w-full shrink-0 snap-center" />
-          ))}
-        </div>
-      )}
 
       {/* top: the days and the counter */}
       <div className="absolute inset-x-5 top-5 z-40 flex items-center justify-between gap-3 sm:inset-x-9 sm:top-6">
@@ -425,19 +379,20 @@ export function Wardrobe() {
 
   return (
     <>
-      {wide ? (
-        // a screen tall plus the scroll the looks take: the stage holds while the page scrolls past
-        <section ref={sectionRef} aria-label="Wardrobe guide" className="relative z-10" style={{ height: `calc(100svh + ${(n - 1) * SCROLL_SVH}svh)` }}>
-          {/* the stage fills the page up to its gold border (4.2% of the width, 2.4% of the height); the navigation
-              floats over its foot, so the lettering and controls sit above it */}
+      {/* a screen tall plus the scroll the looks take: the stage holds while the page scrolls past */}
+      <section ref={sectionRef} aria-label="Wardrobe guide" className="relative z-10" style={{ height: `calc(100svh + ${(n - 1) * SCROLL_SVH}svh)` }}>
+        {wide ? (
+          // the stage fills the page up to its gold border (4.2% of the width, 2.4% of the height); the
+          // navigation floats over its foot, so the lettering and controls sit above it
           <div className="sticky top-0 h-svh px-[calc(4.2vw+2px)] py-[calc(2.4svh+2px)]">{stage}</div>
-        </section>
-      ) : (
-        <section ref={sectionRef} aria-label="Wardrobe guide" className="relative z-10 pb-20 pt-4">
-          <h2 className="mb-3 text-center font-swash text-[2.6rem] leading-tight text-maroon">Wardrobe Guide</h2>
-          {stage}
-        </section>
-      )}
+        ) : (
+          // phones: the title, then the stage down to just above the bottom navigation
+          <div className="sticky top-0 flex h-svh flex-col pb-[84px] pt-3">
+            <h2 className="mb-2 text-center font-swash text-[2.4rem] leading-tight text-maroon">Wardrobe Guide</h2>
+            {stage}
+          </div>
+        )}
+      </section>
       {open && createPortal(<Discover index={active} onClose={() => setOpen(false)} />, document.body)}
     </>
   );

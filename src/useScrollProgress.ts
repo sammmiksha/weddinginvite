@@ -60,3 +60,13 @@ export const ramp = (p: number, from: number, to: number) => {
   const t = clamp01((p - from) / (to - from));
   return t * t * (3 - 2 * t);
 };
+
+/**
+ * Scroll position `u` in whole steps (cards, frames) → displayed position that rests on each step for `hold`
+ * of its share of the scroll and eases across to the next in between, so a phone guest who stops scrolling
+ * lands on a whole card rather than between two.
+ */
+export const dwell = (u: number, hold = 0.4) => {
+  const k = Math.floor(u);
+  return k + ramp(u - k, hold / 2, 1 - hold / 2);
+};

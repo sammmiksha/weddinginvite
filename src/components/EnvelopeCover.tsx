@@ -53,7 +53,7 @@ export function EnvelopeCover({ opening }: { opening: boolean }) {
 
   return (
     <div
-      className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden px-6"
+      className="palette-classic relative flex h-full w-full flex-col items-center justify-center overflow-hidden px-6"
       style={{ backgroundColor: "#3B070F", backgroundImage: `url(${assets.cover.velvet})`, backgroundSize: "cover", backgroundPosition: "center" }}
     >
       {/* candle-warm light behind the envelope, darker edges */}

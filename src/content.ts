@@ -346,11 +346,12 @@ export interface AlbumPhoto {
   tag: string;
 }
 export const album: AlbumPhoto[] = [
-  { src: a("album/couple-03.jpg"), focus: "55% 30%", caption: ["IT *all*", "STARTED WITH", "*a* SMILE"], tag: "#howitstarted" },
-  { src: a("album/couple-06.jpg"), focus: "50% 30%", caption: ["*hand* IN HAND,", "*heart* TO HEART"], tag: "#handinhand" },
-  { src: a("album/couple-07.jpg"), focus: "50% 25%", caption: ["*two* HEARTS,", "ONE *promise.*"], tag: "#twohearts" },
-  { src: a("album/couple-08.jpg"), focus: "55% 35%", caption: ["*with* EVERY", "BLESSING"], tag: "#blessed" },
-  { src: a("album/couple-09.jpg"), focus: "55% 30%", caption: ["*and* ENDLESS", "*smiles*"], tag: "#endlesssmiles" },
+  { src: a("album/couple-14.jpg"), focus: "50% 30%", caption: ["IT *all*", "STARTED WITH", "*a* SMILE"], tag: "#howitstarted" },
+  { src: a("album/couple-12.jpg"), focus: "50% 30%", caption: ["*hand* IN HAND,", "*heart* TO HEART"], tag: "#handinhand" },
+  { src: a("album/couple-13.jpg"), focus: "10% 30%", caption: ["*two* HEARTS,", "ONE *promise.*"], tag: "#twohearts" },
+  { src: a("album/couple-03.jpg"), focus: "55% 30%", caption: ["*with* EVERY", "BLESSING"], tag: "#blessed" },
+  { src: a("album/couple-10.jpg"), focus: "50% 30%", caption: ["*and* ENDLESS", "*smiles*"], tag: "#endlesssmiles" },
+  { src: a("album/couple-11.jpg"), focus: "45% 30%", caption: ["*so* MANY", "ADVENTURES *ahead*"], tag: "#adventuresawait" },
   { src: a("album/couple-04.jpg"), focus: "45% 25%", caption: ["ONE *ring,*", "ONE *yes*"], tag: "#shesaidyes" },
   { src: a("album/couple-05.jpg"), focus: "50% 30%", caption: ["SEVEN *vows,*", "*one* LIFETIME"], tag: "#sevenvows" },
   { src: a("album/couple-01.jpg"), focus: "45% 30%", caption: ["A LOVE MADE", "TO LAST *forever.*"], tag: hashtag },

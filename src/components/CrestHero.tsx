@@ -93,7 +93,7 @@ export function CrestHero({ children }: { children: ReactNode }) {
       ref={stageRef}
       id="home"
       aria-label="Koshal and Krishna's wedding crest"
-      className="crest-stage relative z-10 flex min-h-svh flex-col items-center overflow-hidden px-2 pb-8 pt-10 text-center"
+      className="crest-stage palette-classic relative z-10 flex min-h-svh flex-col items-center overflow-hidden px-2 pb-8 pt-10 text-center"
     >
       {/* the painting's sky, carried up behind Ganesh and the crest */}
       <div aria-hidden="true" className="venue-sky">
@@ -139,7 +139,7 @@ export function CrestHero({ children }: { children: ReactNode }) {
         />
         {/* the crest's paint, firmed up for the sky */}
         <div className="crest-float relative">
-          {/* a gentle golden halo behind Shiva and Parvati, breathing slowly */}
+          {/* a soft white mist under Shiva and Parvati, breathing slowly */}
           <div aria-hidden="true" className="crest-halo pointer-events-none absolute left-[16%] right-[16%] top-[-3%] h-[42%]" />
           <div className="crest-tilt crest-rise relative">
             <img

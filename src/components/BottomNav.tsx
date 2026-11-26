@@ -42,7 +42,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Section navigation"
-      className="fixed inset-x-3 z-[60] mx-auto max-w-xl rounded-full border border-gold/40 bg-maroon-deep/95 shadow-[0_14px_34px_-14px_rgba(60,10,10,0.7)] backdrop-blur-xl"
+      className="fixed inset-x-3 z-[60] mx-auto max-w-xl rounded-full border border-gold/40 bg-crimson/95 shadow-[0_14px_34px_-14px_rgba(40,0,8,0.7)] backdrop-blur-xl"
       style={{ bottom: "calc(env(safe-area-inset-bottom) + 10px)" }}
     >
       <ul ref={listRef} className="relative mx-auto flex max-w-xl justify-between overflow-x-auto rounded-full px-2 [scrollbar-width:none] sm:px-3 [&::-webkit-scrollbar]:hidden">

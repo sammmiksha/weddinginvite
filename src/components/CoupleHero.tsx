@@ -45,7 +45,7 @@ export function CoupleHero() {
           </p>
           {/* gold frame: the same arch, a hair larger, behind the photo */}
           <div className="absolute inset-0 bg-gold" style={{ clipPath: archClip(open, 0.9), opacity: 1 - open }} />
-          <div className="absolute inset-0 overflow-hidden bg-maroon-deep" style={{ clipPath: archClip(open) }}>
+          <div className="absolute inset-0 overflow-hidden bg-wine" style={{ clipPath: archClip(open) }}>
             <img
               src={assets.hero.src}
               alt={`${couple.groom} and ${couple.bride}`}
@@ -57,7 +57,7 @@ export function CoupleHero() {
               }}
             />
             <div
-              className="absolute inset-0 bg-[linear-gradient(to_top,rgba(30,8,10,0.92)_0%,rgba(30,8,10,0.55)_32%,transparent_60%),linear-gradient(to_bottom,rgba(30,8,10,0.4),transparent_22%)]"
+              className="absolute inset-0 bg-[linear-gradient(to_top,rgba(45,8,15,0.92)_0%,rgba(45,8,15,0.55)_32%,transparent_60%),linear-gradient(to_bottom,rgba(45,8,15,0.4),transparent_22%)]"
               style={{ opacity: shade }}
             />
             <div className="absolute inset-x-0 bottom-0 px-8 pb-32 text-center text-cream">

@@ -21,7 +21,7 @@ function SkyIcon({ sky }: { sky: string }) {
     <path className="animate-drift" d="M8 19h9.5a3.5 3.5 0 0 0 .4-7A5.5 5.5 0 0 0 7.3 10.6 4.2 4.2 0 0 0 8 19Z" fill="#FBF6EA" />
   );
   return (
-    <svg viewBox="0 0 24 24" className="h-8 w-8 overflow-visible" fill="none" stroke="#A8803A" strokeWidth="1.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg viewBox="0 0 24 24" className="h-8 w-8 overflow-visible" fill="none" stroke="var(--gold-muted)" strokeWidth="1.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       {sky === "sun" && sun}
       {sky === "sun-cloud" && <g transform="translate(-3 -3) scale(0.85)">{sun}</g>}
       {sky !== "sun" && cloud}

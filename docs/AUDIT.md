@@ -67,7 +67,7 @@ story lines.
 | Background | `public/assets/reveal-bg.webp` (75 KB) | Palace scenery with gold border, fixed behind every section |
 | Envelope | `public/assets/envelope/*.webp`, `cover-velvet.webp`, `cover-corner.png` | Preloaded |
 | Crest | `public/assets/decor/crest-core.webp` (358 KB), `ganesh.webp`, `elephant.webp` | |
-| Couple / album | `public/assets/album/couple-01…09.jpg` (118–388 KB each), `palace/couple.webp`, `finale/couple.webp` | JPEG |
+| Couple / album | `public/assets/album/couple-01…05.jpg`, `couple-10…14.jpg` (174–397 KB each), `palace/couple.webp`, `finale/couple.webp` | JPEG |
 | Wardrobe posters | `public/assets/wardrobe/*.jpg` (262–357 KB each) | JPEG, 900×1600 |
 | Audio | `public/assets/wedding-song.mp3` (**5.6 MB**) | `preload="auto"` |
 | Fonts | Great Vibes (self-hosted woff2 59 KB + ttf fallback); Cormorant Garamond and Cinzel from Google Fonts | |
@@ -79,7 +79,7 @@ correctly. No other Hindi text on the site.
 
 Envelope opening · side choice (changes the invitation wording and the family page) · scroll unrolling ·
 date reveal + petals · countdown · Google Calendar (all events, from Events and Finale) · wardrobe stage
-(scroll on desktop, swipe on phones, day pills, Discover) · gallery swing + drag/swipe + full-screen viewer ·
+(page scroll slides it sideways on every screen, day pills, Discover) · gallery swing, slid sideways by page scroll + full-screen viewer ·
 tap-to-call RSVP for both families · music toggle · bottom navigation · reduced-motion fallbacks ·
 Android app build.
 

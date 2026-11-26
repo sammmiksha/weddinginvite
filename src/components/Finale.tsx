@@ -81,7 +81,7 @@ export function Finale() {
     <section
       id="finale"
       ref={ref}
-      className="relative z-10 flex h-svh min-h-[640px] w-full flex-col overflow-hidden bg-[radial-gradient(ellipse_at_50%_70%,#4A0E18_0%,#300810_55%,#22050B_100%)] text-cream"
+      className="palette-classic relative z-10 flex h-svh min-h-[640px] w-full flex-col overflow-hidden bg-[radial-gradient(ellipse_at_50%_70%,#4A0E18_0%,#300810_55%,#22050B_100%)] text-cream"
     >
       <svg viewBox="0 0 1000 900" preserveAspectRatio="xMidYMid slice" className="pointer-events-none absolute inset-0 h-full w-full text-gold/[0.09]" aria-hidden="true">
         {CONTOURS.map((d, i) => (

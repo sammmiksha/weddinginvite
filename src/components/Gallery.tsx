@@ -1,10 +1,14 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { album, couple } from "../content";
-import { useReducedMotion } from "../useScrollProgress";
+import { dwell, pinnedProgress, useReducedMotion } from "../useScrollProgress";
 import { SectionHeading } from "./SectionHeading";
 
 const n = album.length;
+/** Catch-up time constant (ms) that smooths mouse-wheel steps; it settles exactly on the scroll position. */
+const SCRUB_MS = 90;
+/** Phones show one frame per screen and rest on each; wider screens slide the row continuously. */
+const NARROW_QUERY = "(max-width: 639px)";
 /** Cord length (px) per frame: frames hang at different heights, and a longer cord swings more slowly. */
 const HANG = [118, 150, 96, 136, 108, 160, 92, 142];
 const MAX_ANGLE = 20;
@@ -42,7 +46,7 @@ function Lightbox({ index, onClose, onStep }: { index: number; onClose: () => vo
       role="dialog"
       aria-modal="true"
       aria-label={`Photo ${index + 1} of ${n}`}
-      className="fixed inset-0 z-[80] flex flex-col items-center justify-center bg-maroon-deep/90 px-4 backdrop-blur-md [animation:fade-in_0.4s_ease_both]"
+      className="fixed inset-0 z-[80] flex flex-col items-center justify-center bg-royal-burgundy/90 px-4 backdrop-blur-md [animation:fade-in_0.4s_ease_both]"
       onClick={(e) => e.target === e.currentTarget && onClose()}
       onPointerDown={(e) => (swipe.current = e.clientX)}
       onPointerUp={(e) => {
@@ -57,7 +61,7 @@ function Lightbox({ index, onClose, onStep }: { index: number; onClose: () => vo
           <path d="m6 6 12 12M18 6 6 18" />
         </svg>
       </button>
-      <figure key={index} className="bg-[#FFFDF8] p-2 pb-8 shadow-[0_30px_60px_-20px_rgba(0,0,0,0.6)] [animation:fade-in_0.5s_ease_both] sm:p-3 sm:pb-10">
+      <figure key={index} className="bg-ivory p-2 pb-8 shadow-[0_30px_60px_-20px_rgba(13,9,10,0.6)] [animation:fade-in_0.5s_ease_both] sm:p-3 sm:pb-10">
         <img src={photo.src} alt={alt(index)} className="max-h-[78svh] w-auto max-w-[88vw] select-none object-contain" draggable={false} />
       </figure>
       <div className="mt-5 flex items-center gap-6 text-gold-light">
@@ -81,19 +85,21 @@ function Lightbox({ index, onClose, onStep }: { index: number; onClose: () => vo
 
 /**
  * The album as framed photographs hanging in a horizontal row from a turned maroon rail, each on two silk cords
- * from a gold ring. The row scrolls sideways (swipe, drag with a mouse, or the arrows); as it moves, every frame
- * sways like a pendulum on its own cord length and twists a little, showing the depth of its moulding, then
- * settles back to a slow idle drift. Tapping a frame opens the photo full screen.
+ * from a gold ring. The section pins while the page scrolls past it and the vertical scroll carries the row
+ * sideways (on phones each frame rests in the middle for a stretch before the next slides in); as it moves,
+ * every frame sways like a pendulum on its own cord length and twists a little, showing the depth of its
+ * moulding, then settles back to a slow idle drift. Tapping a frame opens the photo full screen.
  */
 export function Gallery() {
   const [open, setOpen] = useState<number | null>(null);
   const lastTrigger = useRef<HTMLButtonElement | null>(null);
+  const sectionRef = useRef<HTMLElement>(null);
   const scrollerRef = useRef<HTMLDivElement>(null);
   const unitRefs = useRef<(HTMLDivElement | null)[]>([]);
   const bodyRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const drag = useRef<{ x: number; left: number; moved: number; id: number } | null>(null);
-  const suppressClick = useRef(false);
   const [edge, setEdge] = useState({ start: true, end: false });
+  /** how far (px) the row slides end to end; the section is pinned for that much page scroll */
+  const [travel, setTravel] = useState(0);
   const reduced = useReducedMotion();
 
   const close = () => {
@@ -196,114 +202,159 @@ export function Gallery() {
     const [a, b] = unitRefs.current;
     return a && b ? b.offsetLeft - a.offsetLeft : 320;
   };
+
+  useLayoutEffect(() => {
+    const sc = scrollerRef.current;
+    if (!sc) return;
+    const measure = () => setTravel(Math.max(0, sc.scrollWidth - sc.clientWidth));
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(sc);
+    if (sc.firstElementChild) ro.observe(sc.firstElementChild);
+    return () => ro.disconnect();
+  }, []);
+
+  /** The row's offset for a page-scroll progress through the pinned section. */
+  const rowAt = (p: number) => {
+    const pt = pitch();
+    if (!travel || !window.matchMedia(NARROW_QUERY).matches) return p * travel;
+    return Math.min(travel, dwell(p * (travel / pt)) * pt);
+  };
+  const rowAtRef = useRef(rowAt);
+  rowAtRef.current = rowAt;
+
+  // the page's scroll position slides the row (smoothed a little for wheel steps); at rest nothing runs
+  useEffect(() => {
+    let raf = 0;
+    let last = 0;
+    let shown = -1;
+    const target = () => {
+      const el = sectionRef.current;
+      return el ? rowAtRef.current(pinnedProgress(el.getBoundingClientRect(), window.innerHeight)) : 0;
+    };
+    const tick = (now: number) => {
+      const sc = scrollerRef.current;
+      if (!sc) return;
+      const t = target();
+      const dt = last ? Math.min(64, now - last) : 16;
+      last = now;
+      shown = shown < 0 ? t : shown + (t - shown) * (1 - Math.exp(-dt / SCRUB_MS));
+      if (Math.abs(t - shown) < 0.3) shown = t;
+      sc.scrollLeft = shown;
+      if (shown !== t) raf = requestAnimationFrame(tick);
+      else {
+        raf = 0;
+        last = 0;
+      }
+    };
+    const kick = () => {
+      raf ||= requestAnimationFrame(tick);
+    };
+    kick();
+    window.addEventListener("scroll", kick, { passive: true });
+    window.addEventListener("resize", kick);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", kick);
+      window.removeEventListener("resize", kick);
+    };
+  }, [travel]);
+
+  /** Scrolls the page to where the row stands one frame further along (`dir` = 1) or back (-1). */
+  const go = (dir: number) => {
+    const el = sectionRef.current;
+    const sc = scrollerRef.current;
+    if (!el || !sc || !travel) return;
+    const pt = pitch();
+    const k = clamp(Math.round(sc.scrollLeft / pt) + dir, 0, Math.ceil(travel / pt));
+    const p = window.matchMedia(NARROW_QUERY).matches ? Math.min(1, (k * pt) / travel) : Math.min(travel, k * pt) / travel;
+    const top = el.getBoundingClientRect().top + window.scrollY;
+    window.scrollTo({ top: top + p * (el.offsetHeight - window.innerHeight), behavior: "smooth" });
+  };
+
   const arrow =
     "grid size-11 place-items-center rounded-full border border-gold/60 bg-cream/80 text-maroon-deep shadow-sm transition-opacity hover:bg-cream disabled:pointer-events-none disabled:opacity-0";
 
   return (
-    <section aria-label="Gallery" className="relative z-10 pb-16 sm:pb-24">
-      <div className="px-5">
-        <SectionHeading eyebrow="Moments we treasure" title="Gallery" className="mb-2 sm:mb-4" />
-      </div>
+    <section ref={sectionRef} aria-label="Gallery" className="relative z-10" style={{ height: `calc(100svh + ${travel}px)` }}>
+      {/* pinned: the heading, the row and the arrows, kept clear of the bottom navigation */}
+      <div className="sticky top-0 flex h-svh flex-col justify-center pb-[84px] pt-2 sm:pb-24">
+        <div className="px-5">
+          <SectionHeading eyebrow="Moments we treasure" title="Gallery" className="mb-0 sm:mb-4" />
+        </div>
 
-      <div
-        ref={scrollerRef}
-        className="relative cursor-grab snap-x snap-mandatory overflow-x-auto overflow-y-hidden [scrollbar-width:none] active:cursor-grabbing sm:snap-none [&::-webkit-scrollbar]:hidden"
-        style={{ "--frame-w": "min(72vw, 300px)" } as CSSProperties}
-        // drag the row with a mouse; touch keeps the browser's own momentum swipe
-        onPointerDown={(e) => {
-          if (e.pointerType === "mouse") drag.current = { x: e.clientX, left: e.currentTarget.scrollLeft, moved: 0, id: e.pointerId };
-        }}
-        onPointerMove={(e) => {
-          const d = drag.current;
-          if (!d) return;
-          d.moved = e.clientX - d.x;
-          if (Math.abs(d.moved) > 5) {
-            // capture only once it is a drag, so a plain click still reaches the frame
-            if (!e.currentTarget.hasPointerCapture(d.id)) e.currentTarget.setPointerCapture(d.id);
-            e.currentTarget.scrollLeft = d.left - d.moved;
-          }
-        }}
-        onPointerUp={(e) => {
-          const d = drag.current;
-          drag.current = null;
-          if (d && Math.abs(d.moved) > 5) {
-            suppressClick.current = true;
-            e.currentTarget.releasePointerCapture(d.id);
-          }
-        }}
-        onPointerCancel={() => (drag.current = null)}
-        onClickCapture={(e) => {
-          if (!suppressClick.current) return;
-          suppressClick.current = false;
-          e.stopPropagation();
-        }}
-      >
-        {/* phones: one frame per screen, snapping; wider screens: an even gap and frames running off both sides */}
-        <div className="relative flex w-max min-w-full items-start gap-[calc(100vw-var(--frame-w))] px-[calc(50vw-var(--frame-w)/2)] pb-14 pt-10 sm:gap-24 sm:px-[max(5vw,calc(50vw-var(--frame-w)*1.6))]">
-          {/* the rail runs the whole row, edge to edge */}
-          <div aria-hidden="true" className="gallery-rail pointer-events-none absolute inset-x-0 top-10 z-[1] h-2.5 rounded-full" />
-          {album.map((photo, i) => (
-            <div
-              key={photo.src}
-              ref={(el) => {
-                unitRefs.current[i] = el;
-              }}
-              className="gframe snap-center"
-              style={{ "--hang": `${HANG[i % HANG.length]}px` } as CSSProperties}
-            >
-              <span className="gframe__hook" aria-hidden="true" />
-              <svg className="gframe__cord" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-                <path d="M50 0L0 100M50 0L100 100" />
-                <path className="gframe__twist" d="M50 0L0 100M50 0L100 100" />
-              </svg>
+        {/* slid only by the page's scroll; on phones the frames and their cords shrink to fit a screen's height */}
+        <div
+          ref={scrollerRef}
+          className="relative overflow-hidden [--frame-w:min(72vw,300px,calc((100svh-430px)*0.72))] [--hang-scale:0.55] sm:[--frame-w:min(72vw,300px,calc((100svh-520px)*0.72))] sm:[--hang-scale:1]"
+        >
+          {/* phones: one frame per screen; wider screens: an even gap and frames running off both sides */}
+          <div className="relative flex w-max min-w-full items-start gap-[calc(100vw-var(--frame-w))] px-[calc(50vw-var(--frame-w)/2)] pb-6 pt-8 sm:gap-24 sm:px-[max(5vw,calc(50vw-var(--frame-w)*1.6))] sm:pb-14 sm:pt-10">
+            {/* the rail runs the whole row, edge to edge */}
+            <div aria-hidden="true" className="gallery-rail pointer-events-none absolute inset-x-0 top-8 z-[1] h-2.5 rounded-full sm:top-10" />
+            {album.map((photo, i) => (
               <div
+                key={photo.src}
                 ref={(el) => {
-                  bodyRefs.current[i] = el;
+                  unitRefs.current[i] = el;
                 }}
-                className="gframe__body"
+                className="gframe"
+                style={{ "--hang": `calc(${HANG[i % HANG.length]}px * var(--hang-scale))` } as CSSProperties}
               >
-                <span className="gframe__side gframe__side--top" />
-                <span className="gframe__side gframe__side--right" />
-                <span className="gframe__side gframe__side--bottom" />
-                <span className="gframe__side gframe__side--left" />
-                <div className="gframe__face">
-                  <div className="gframe__lip">
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        lastTrigger.current = e.currentTarget;
-                        setOpen(i);
-                      }}
-                      aria-label={`Open ${alt(i)}`}
-                      className="block w-full cursor-zoom-in text-left focus-visible:outline-2 focus-visible:outline-gold"
-                    >
-                      <figure className="gframe__mat">
-                        <div className="gframe__photo">
-                          <img src={photo.src} alt="" loading="lazy" draggable={false} style={{ objectPosition: photo.focus }} />
-                        </div>
-                        <figcaption className="gframe__caption">{photo.tag}</figcaption>
-                      </figure>
-                    </button>
+                <span className="gframe__hook" aria-hidden="true" />
+                <svg className="gframe__cord" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                  <path d="M50 0L0 100M50 0L100 100" />
+                  <path className="gframe__twist" d="M50 0L0 100M50 0L100 100" />
+                </svg>
+                <div
+                  ref={(el) => {
+                    bodyRefs.current[i] = el;
+                  }}
+                  className="gframe__body"
+                >
+                  <span className="gframe__side gframe__side--top" />
+                  <span className="gframe__side gframe__side--right" />
+                  <span className="gframe__side gframe__side--bottom" />
+                  <span className="gframe__side gframe__side--left" />
+                  <div className="gframe__face">
+                    <div className="gframe__lip">
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          lastTrigger.current = e.currentTarget;
+                          setOpen(i);
+                        }}
+                        aria-label={`Open ${alt(i)}`}
+                        className="block w-full cursor-zoom-in text-left focus-visible:outline-2 focus-visible:outline-gold"
+                      >
+                        <figure className="gframe__mat">
+                          <div className="gframe__photo">
+                            <img src={photo.src} alt="" loading="lazy" draggable={false} style={{ objectPosition: photo.focus }} />
+                          </div>
+                          <figcaption className="gframe__caption">{photo.tag}</figcaption>
+                        </figure>
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
-      </div>
 
-      <div className="flex items-center justify-center gap-5">
-        <button type="button" disabled={edge.start} onClick={() => scrollerRef.current?.scrollBy({ left: -pitch(), behavior: "smooth" })} aria-label="Previous photos" className={arrow}>
-          <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
-            <path d="m15 6-6 6 6 6" />
-          </svg>
-        </button>
-        <p className="eyebrow text-maroon/60">Swipe or drag</p>
-        <button type="button" disabled={edge.end} onClick={() => scrollerRef.current?.scrollBy({ left: pitch(), behavior: "smooth" })} aria-label="More photos" className={arrow}>
-          <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
-            <path d="m9 6 6 6-6 6" />
-          </svg>
-        </button>
+        <div className="flex items-center justify-center gap-5">
+          <button type="button" disabled={edge.start} onClick={() => go(-1)} aria-label="Previous photos" className={arrow}>
+            <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
+              <path d="m15 6-6 6 6 6" />
+            </svg>
+          </button>
+          <p className="eyebrow text-maroon/60">Scroll to see more</p>
+          <button type="button" disabled={edge.end} onClick={() => go(1)} aria-label="More photos" className={arrow}>
+            <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
+              <path d="m9 6 6 6-6 6" />
+            </svg>
+          </button>
+        </div>
       </div>
 
       {/* portalled to <body>: the section's own stacking context would otherwise keep it under the navigation */}
