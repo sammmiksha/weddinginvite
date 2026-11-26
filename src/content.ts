@@ -144,7 +144,7 @@ export const sides: Record<Side, SideContent> = {
       {
         title: "Maternal Side",
         lines: [
-          "Late Laxminarayan ji Binani (Nana) & Kamla Devi Binani",
+          "Late Laxminarayan ji Binani & Kamla Devi Binani",
           "Pradeep Binani",
           "Sushil Binani",
           "Vinod Binani",
@@ -155,7 +155,6 @@ export const sides: Record<Side, SideContent> = {
       { name: "Jayprakash Baldewa", phone: "9436003647" },
       { name: "Kanhaiyalal Baldewa", phone: "9324155566" },
       { name: "Bhagirath Baldewa", phone: "9960722884" },
-      { name: "Piyush Rathi", phone: "9967790563" },
     ],
   },
   ladki: {
