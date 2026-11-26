@@ -5,8 +5,10 @@ import { dwell, pinnedProgress, useReducedMotion } from "../useScrollProgress";
 import { SectionHeading } from "./SectionHeading";
 
 const n = album.length;
-/** Catch-up time constant (ms) that smooths mouse-wheel steps; it settles exactly on the scroll position. */
-const SCRUB_MS = 90;
+/** Catch-up time constant (ms) that eases the row after each scroll step; it settles exactly on the scroll position. */
+const SCRUB_MS = 150;
+/** Page scroll (px) per pixel the row slides: on a phone about one full swipe up moves to the next photo. */
+const SCROLL_PER_PX = 2.2;
 /** Phones show one frame per screen and rest on each; wider screens slide the row continuously. */
 const NARROW_QUERY = "(max-width: 639px)";
 /** Cord length (px) per frame: frames hang at different heights, and a longer cord swings more slowly. */
@@ -276,7 +278,7 @@ export function Gallery() {
     "grid size-11 place-items-center rounded-full border border-gold/60 bg-cream/80 text-maroon-deep shadow-sm transition-opacity hover:bg-cream disabled:pointer-events-none disabled:opacity-0";
 
   return (
-    <section ref={sectionRef} aria-label="Our Story" className="relative z-10" style={{ height: `calc(100svh + ${travel}px)` }}>
+    <section ref={sectionRef} aria-label="Our Story" className="relative z-10" style={{ height: `calc(100svh + ${travel * SCROLL_PER_PX}px)` }}>
       {/* pinned: the heading, the row and the arrows, kept clear of the bottom navigation */}
       <div className="sticky top-0 flex h-svh flex-col justify-center pb-[84px] pt-2 sm:pb-24">
         <div className="px-5">
