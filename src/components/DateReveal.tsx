@@ -47,12 +47,33 @@ function Marigold({ x, y, r }: { x: number; y: number; r: number }) {
   );
 }
 
-function LotusBud({ x, y, deg }: { x: number; y: number; deg: number }) {
+/** A bud's petals, outermost first: angle when open, length, width, fill. Closed, they fold into one bud. */
+const BUD_PETALS: { a: number; l: number; w: number; fill: string }[] = [
+  { a: -62, l: 20, w: 7, fill: "url(#dr-bud-dark)" },
+  { a: 62, l: 20, w: 7, fill: "url(#dr-bud-dark)" },
+  { a: -30, l: 24, w: 7.5, fill: "url(#dr-bud)" },
+  { a: 30, l: 24, w: 7.5, fill: "url(#dr-bud)" },
+  { a: 0, l: 26, w: 8, fill: "url(#dr-bud)" },
+];
+
+/** A lotus bud on its stem; `open` blooms it into a small lotus with a gold heart, `delay` seconds after the call. */
+function LotusBud({ x, y, deg, open, delay }: { x: number; y: number; deg: number; open: boolean; delay: number }) {
+  const motion = (transform: string, origin = "50% 100%"): CSSProperties => ({
+    transformBox: "fill-box",
+    transformOrigin: origin,
+    transform,
+    transition: `transform 1.3s cubic-bezier(0.22,1.25,0.36,1) ${delay}s`,
+  });
   return (
     <g transform={`translate(${x} ${y}) rotate(${deg + 90})`}>
       <path d="M0 2C-5 1 -6 -3 -4 -6M0 2C5 1 6 -3 4 -6" fill="none" stroke="#4E7A3A" strokeWidth="1.4" strokeLinecap="round" />
-      <path d="M0 0C-8 -5 -8 -15 0 -25C8 -15 8 -5 0 0Z" fill="url(#dr-bud)" stroke="url(#dr-gold)" strokeWidth="0.8" />
-      <path d="M0 -2C-3.2 -8 -3.2 -15 0 -21" fill="none" stroke="#B5385A" strokeWidth="0.7" opacity="0.6" />
+      {BUD_PETALS.map((p) => (
+        <g key={p.a} style={motion(open ? `rotate(${p.a}deg)` : `rotate(${Math.sign(p.a) * 3}deg) scale(0.96)`)}>
+          <path d={petalD(p.l, p.w)} fill={p.fill} stroke="url(#dr-gold)" strokeWidth="0.7" />
+          <path d={`M0 -2V${-p.l * 0.78}`} stroke="#B5385A" strokeWidth="0.6" opacity="0.5" />
+        </g>
+      ))}
+      <circle cy="-3" r="3.4" fill="url(#dr-gold)" stroke="#8C6424" strokeWidth="0.4" style={motion(open ? "scale(1)" : "scale(0)", "center")} />
     </g>
   );
 }
@@ -75,7 +96,7 @@ const STEMS: { c: Pt[]; end: "bud" | "marigold" }[] = [
   { c: [[-10, 4], [-62, 22], [-120, 24], [-152, 4]], end: "bud" },
 ];
 
-function StemSide() {
+function StemSide({ open }: { open: boolean }) {
   return (
     <g>
       {STEMS.map(({ c }, i) => (
@@ -90,9 +111,14 @@ function StemSide() {
           return <Leaf key={`${i}-${j}`} x={p.x} y={p.y} deg={p.deg} flip={(i + j) % 2 === 0} />;
         }),
       )}
+      {/* the buds open one after another, from the top of the fan down to its ends */}
       {STEMS.map(({ c, end }, i) => {
         const p = cubicAt(c, 1);
-        return end === "bud" ? <LotusBud key={i} x={p.x} y={p.y} deg={p.deg} /> : <Marigold key={i} x={p.x} y={p.y} r={9.5} />;
+        return end === "bud" ? (
+          <LotusBud key={i} x={p.x} y={p.y} deg={p.deg} open={open} delay={0.55 + i * 0.16} />
+        ) : (
+          <Marigold key={i} x={p.x} y={p.y} r={9.5} />
+        );
       })}
     </g>
   );
@@ -110,7 +136,7 @@ const PETALS: { deg: number; l: number; w: number; fill: string }[] = [
 /**
  * The symmetrical lotus-and-vine ornament above the date panels: a crimson lotus with a marigold heart,
  * stems curving out on both sides carrying leaves, lotus buds and small marigolds, all edged in gold.
- * `open` blooms the lotus (petals part and lift) and lights a warm glow behind it.
+ * `open` blooms the lotus (petals part and lift), opens every bud in turn, and lights a warm glow behind it.
  */
 function LotusOrnament({ open, svgRef }: { open: boolean; svgRef: Ref<SVGSVGElement> }) {
   const petalStyle = (deg: number): CSSProperties => ({
@@ -140,6 +166,10 @@ function LotusOrnament({ open, svgRef }: { open: boolean; svgRef: Ref<SVGSVGElem
           <stop offset="0" stopColor="#F2C4C6" />
           <stop offset="1" stopColor="#D9708A" />
         </linearGradient>
+        <linearGradient id="dr-bud-dark" x1="0" x2="0" y1="1" y2="0">
+          <stop offset="0" stopColor="#E7A9B1" />
+          <stop offset="1" stopColor="#B5385A" />
+        </linearGradient>
         <linearGradient id="dr-leaf" x1="0" x2="1" y1="0" y2="0">
           <stop offset="0" stopColor="#2E5626" />
           <stop offset="1" stopColor="#6E9A4E" />
@@ -161,14 +191,14 @@ function LotusOrnament({ open, svgRef }: { open: boolean; svgRef: Ref<SVGSVGElem
         style={{ transformBox: "fill-box", transformOrigin: "center" }}
       />
 
-      <StemSide />
+      <StemSide open={open} />
       <g transform="scale(-1 1)">
-        <StemSide />
+        <StemSide open={open} />
       </g>
       {/* centre stem with its own bud above the lotus */}
       <path d="M0 -60V-98" stroke="#C99A45" strokeWidth="2.8" opacity="0.65" />
       <path d="M0 -60V-98" stroke="#4E7A3A" strokeWidth="1.6" />
-      <LotusBud x={0} y={-98} deg={-90} />
+      <LotusBud x={0} y={-98} deg={-90} open={open} delay={0.4} />
 
       {/* the lotus */}
       {PETALS.map((p) => (
