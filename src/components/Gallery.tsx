@@ -276,11 +276,11 @@ export function Gallery() {
     "grid size-11 place-items-center rounded-full border border-gold/60 bg-cream/80 text-maroon-deep shadow-sm transition-opacity hover:bg-cream disabled:pointer-events-none disabled:opacity-0";
 
   return (
-    <section ref={sectionRef} aria-label="Gallery" className="relative z-10" style={{ height: `calc(100svh + ${travel}px)` }}>
+    <section ref={sectionRef} aria-label="Our Story" className="relative z-10" style={{ height: `calc(100svh + ${travel}px)` }}>
       {/* pinned: the heading, the row and the arrows, kept clear of the bottom navigation */}
       <div className="sticky top-0 flex h-svh flex-col justify-center pb-[84px] pt-2 sm:pb-24">
         <div className="px-5">
-          <SectionHeading eyebrow="Moments we treasure" title="Gallery" className="mb-0 sm:mb-4" />
+          <SectionHeading eyebrow="Moments we treasure" title="Our Story" className="mb-0 sm:mb-4" />
         </div>
 
         {/* slid only by the page's scroll; on phones the frames and their cords shrink to fit a screen's height */}

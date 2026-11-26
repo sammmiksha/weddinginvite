@@ -38,14 +38,16 @@ Asset build scripts (Python, not part of the site bundle): `crest/` (crest artwo
 | 5 | Couple | `CoupleHero` | Arched portrait (`couple-02`) |
 | 6 | Events | `Events` | Three day cards with timelines; "Add all events to calendar" (Google Calendar link) |
 | 7 | Wardrobe | `Wardrobe` | Patike-style colour stage, six looks, Discover sheet (approved) |
-| 8 | Gallery | `Gallery` | Horizontal hanging frames that swing, full-screen viewer (approved, client's choice) |
+| 8 | Our Story | `Gallery` | Eight captioned hanging frames that swing, slid sideways by page scroll, full-screen viewer |
+| — | Guest Photos | `GuestPhotos` | Placeholder page until guest photo sharing is switched on |
 | 9 | Weather | `Weather` | Seasonal averages for the three days (static) |
 | 10 | Family | `Regards` | Royal panel: Welcome By / Special Request / Maternal Side (approved) |
 | — | Venue | `Venues` | Hidden: `venues` in `content.ts` is empty (waiting for venue details) |
-| 11 | Closing + RSVP | `Finale` | Full-page close, tap-to-call contacts for both families, Add to calendar |
+| 11 | RSVP | `RsvpSection` | Slide to say yes, name and mobile, people coming, travel details, room number; saved to the family's Google Sheet (docs/RSVP-SETUP.md); hidden in builds until `VITE_RSVP_URL` is set |
+| 12 | Closing | `Finale` | Full-page close, tap-to-call contacts for both families, Add to calendar |
 
 Always present after opening: `MusicPlayer` (toggle, top right), `BottomNav` (Home · Events · Attire ·
-Gallery · Weather · RSVP), `GoldDust` (drifting gold motes), `ScrollThread` (reading-progress hairline).
+Our Story · Weather · RSVP), `GoldDust` (drifting gold motes), `ScrollThread` (reading-progress hairline).
 
 On hold, not mounted: `PhotoStory` (full-screen story with captions) — kept until the client decides on the
 story lines.
@@ -67,7 +69,7 @@ story lines.
 | Background | `public/assets/reveal-bg.webp` (75 KB) | Palace scenery with gold border, fixed behind every section |
 | Envelope | `public/assets/envelope/*.webp`, `cover-velvet.webp`, `cover-corner.png` | Preloaded |
 | Crest | `public/assets/decor/crest-core.webp` (358 KB), `ganesh.webp`, `elephant.webp` | |
-| Couple / album | `public/assets/album/couple-01…05.jpg`, `couple-10…14.jpg` (174–397 KB each), `palace/couple.webp`, `finale/couple.webp` | JPEG |
+| Couple / album | `public/assets/album/couple-01…04.jpg`, `couple-11…15.jpg` (144–397 KB each), `palace/couple.webp`, `finale/couple.webp` | JPEG |
 | Wardrobe posters | `public/assets/wardrobe/*.jpg` (262–357 KB each) | JPEG, 900×1600 |
 | Audio | `public/assets/wedding-song.mp3` (**5.6 MB**) | `preload="auto"` |
 | Fonts | Great Vibes (self-hosted woff2 59 KB + ttf fallback); Cormorant Garamond and Cinzel from Google Fonts | |
@@ -79,8 +81,8 @@ correctly. No other Hindi text on the site.
 
 Envelope opening · side choice (changes the invitation wording and the family page) · scroll unrolling ·
 date reveal + petals · countdown · Google Calendar (all events, from Events and Finale) · wardrobe stage
-(page scroll slides it sideways on every screen, day pills, Discover) · gallery swing, slid sideways by page scroll + full-screen viewer ·
-tap-to-call RSVP for both families · music toggle · bottom navigation · reduced-motion fallbacks ·
+(page scroll slides it sideways on every screen, day pills, Discover) · Our Story frames swing, slid sideways by page scroll + full-screen viewer ·
+guest RSVP with travel details and room numbers (Google Sheet) · tap-to-call RSVP for both families · music toggle · bottom navigation · reduced-motion fallbacks ·
 Android app build.
 
 There is **no RSVP form** and none is wanted: RSVP is tap-to-call.

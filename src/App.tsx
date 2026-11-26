@@ -11,7 +11,9 @@ import { InvitationScroll } from "./components/InvitationScroll";
 import { GoldDust, ScrollThread, SplitText } from "./components/Motion";
 import { MusicPlayer } from "./components/MusicPlayer";
 import { Gallery } from "./components/Gallery";
+import { GuestPhotos } from "./components/GuestPhotos";
 import { Regards } from "./components/Regards";
+import { RsvpSection } from "./components/Rsvp";
 import { Ornament } from "./components/SectionHeading";
 import { Venues } from "./components/Venues";
 import { Wardrobe } from "./components/Wardrobe";
@@ -117,9 +119,12 @@ export default function App() {
             <div id="wardrobe" className="scroll-mt-4">
               <Wardrobe />
             </div>
-            {/* the hanging-frame gallery; the photo story (PhotoStory.tsx) is on hold until the client decides on its lines */}
+            {/* the couple's story as hanging frames; the photo story (PhotoStory.tsx) is on hold until the client decides on its lines */}
             <div id="gallery" className="scroll-mt-4">
               <Gallery />
+            </div>
+            <div id="photos" className="scroll-mt-4">
+              <GuestPhotos />
             </div>
             <div id="weather" className="scroll-mt-4">
               <Weather />
@@ -143,6 +148,10 @@ export default function App() {
                 ))}
               </footer>
             )}
+            {/* the guest's own RSVP and travel details, just before the families' call list on the closing page */}
+            <div id="rsvp" className="scroll-mt-4">
+              {side && <RsvpSection side={side} />}
+            </div>
           </div>
           {/* the closing page runs edge to edge and ends the invitation; it keeps its own room for the nav */}
           <Finale />

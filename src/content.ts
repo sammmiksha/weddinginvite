@@ -333,7 +333,7 @@ export const wardrobe: WardrobeLook[] = [
 ];
 
 /**
- * The album (photos from bride&groom/, resized into public/assets/album/), shown as the hanging-frame gallery.
+ * The album (photos from bride&groom/, resized into public/assets/album/), shown as the hanging-frame "Our Story".
  * - `focus`: CSS object-position that keeps faces in view in the frame.
  * - `caption`: the photo's story line (PhotoStory.tsx, on hold: not shown while the client decides on the lines);
  *   wrap a word in *asterisks* for the gold italic face.
@@ -346,15 +346,14 @@ export interface AlbumPhoto {
   tag: string;
 }
 export const album: AlbumPhoto[] = [
-  { src: a("album/couple-14.jpg"), focus: "50% 30%", caption: ["IT *all*", "STARTED WITH", "*a* SMILE"], tag: "#howitstarted" },
-  { src: a("album/couple-12.jpg"), focus: "50% 30%", caption: ["*hand* IN HAND,", "*heart* TO HEART"], tag: "#handinhand" },
-  { src: a("album/couple-13.jpg"), focus: "10% 30%", caption: ["*two* HEARTS,", "ONE *promise.*"], tag: "#twohearts" },
-  { src: a("album/couple-03.jpg"), focus: "55% 30%", caption: ["*with* EVERY", "BLESSING"], tag: "#blessed" },
-  { src: a("album/couple-10.jpg"), focus: "50% 30%", caption: ["*and* ENDLESS", "*smiles*"], tag: "#endlesssmiles" },
-  { src: a("album/couple-11.jpg"), focus: "45% 30%", caption: ["*so* MANY", "ADVENTURES *ahead*"], tag: "#adventuresawait" },
-  { src: a("album/couple-04.jpg"), focus: "45% 25%", caption: ["ONE *ring,*", "ONE *yes*"], tag: "#shesaidyes" },
-  { src: a("album/couple-05.jpg"), focus: "50% 30%", caption: ["SEVEN *vows,*", "*one* LIFETIME"], tag: "#sevenvows" },
-  { src: a("album/couple-01.jpg"), focus: "45% 30%", caption: ["A LOVE MADE", "TO LAST *forever.*"], tag: hashtag },
+  { src: a("album/couple-14.jpg"), focus: "50% 30%", caption: ["It’s started here"], tag: "It’s started here" },
+  { src: a("album/couple-04.jpg"), focus: "45% 25%", caption: ["We said yes"], tag: "We said yes" },
+  { src: a("album/couple-15.jpg"), focus: "45% 30%", caption: ["Blessed"], tag: "Blessed" },
+  { src: a("album/couple-12.jpg"), focus: "50% 30%", caption: ["Hand in hand"], tag: "Hand in hand" },
+  { src: a("album/couple-13.jpg"), focus: "10% 30%", caption: ["Lost in each other"], tag: "Lost in each other" },
+  { src: a("album/couple-03.jpg"), focus: "55% 30%", caption: ["Adventure"], tag: "Adventure" },
+  { src: a("album/couple-11.jpg"), focus: "45% 30%", caption: ["Endless laughter"], tag: "Endless laughter" },
+  { src: a("album/couple-01.jpg"), focus: "45% 30%", caption: ["Forever together"], tag: "Forever together" },
 ];
 
 /** Typical mid-February weather in Rajasthan (seasonal averages, not a forecast). */
@@ -382,3 +381,89 @@ export const venues: Venue[] = [];
 
 /** Footer credits; the footer is hidden while empty. */
 export const credits: { label: string; value: string }[] = [];
+
+/**
+ * The guest RSVP (Rsvp.tsx, saved to the family's Google Sheet: docs/RSVP-SETUP.md). One question per step:
+ * slide to say yes (or "Can't make it" / "Tentative"), name and mobile, anyone coming along, then the guest's
+ * own page with their answer and the details the families need to plan their stay.
+ */
+export const rsvpCopy = {
+  eyebrow: "Kindly respond",
+  question: "Will you join us?",
+  invite: `We've saved a seat for you — let ${couple.groom} & ${couple.bride} know you're coming.`,
+  slide: "Slide to say yes",
+  slideLabel: "Confirm you are attending",
+  decline: "Can't make it",
+  tentative: "Tentative",
+  status: { attending: "Attending", tentative: "Tentative", declined: "Can't make it" },
+  who: {
+    eyebrow: "You're invited to",
+    question: "Tell us who you are",
+    name: "Your name",
+    phone: "Mobile number",
+    phoneHint: "So the families can reach you about your stay. Only they can see it.",
+    next: "Continue",
+  },
+  saving: "Saving your RSVP…",
+  companions: {
+    question: "Anyone coming with you?",
+    body: "Add kids, grandparents or anyone else travelling with you, so the families can plan for them. Only you and the family can see them.",
+    add: "Add someone",
+    name: "Their name",
+    relation: "Relation",
+    relations: ["Spouse", "Son", "Daughter", "Mother", "Father", "Grandparent", "Sibling", "Friend"],
+    skip: "No one else, continue",
+    save: "Continue",
+  },
+  hub: {
+    back: `${couple.groom} & ${couple.bride}'s invitation`,
+    yourRsvp: "Your RSVP",
+    change: "Change",
+    before: "Before the wedding",
+    beforeBody: "Help the families plan your stay — it takes a minute.",
+    declined: "We'll miss you — thank you for letting us know. If your plans change, tap Change above.",
+    travel: { title: "Travel details", empty: "How and when you're arriving and leaving", add: "Add", edit: "Edit" },
+    people: { title: "Family coming with you", empty: "Kids, grandparents or anyone travelling with you", add: "Add", edit: "Edit" },
+    room: { title: "Room number", empty: "Not assigned yet — it'll appear here", assigned: "Your room", view: "Refresh" },
+    info: { title: "Wedding information", body: "The programme, dress codes and the families' contacts", view: "View" },
+  },
+  change: { question: "Will you join us?", hint: "Tap your answer — it's saved straight away." },
+  travel: {
+    question: "Your travel details",
+    body: "So the families can arrange your pickup and stay.",
+    mode: "Travelling by",
+    modes: { flight: "Flight", train: "Train", car: "Car", bus: "Bus" },
+    from: "Travelling from",
+    fromPlaceholder: "City",
+    arrival: "Arriving",
+    number: { flight: "Flight number", train: "Train number" },
+    departure: "Leaving",
+    pickup: "Need a pickup from the airport or station?",
+    yes: "Yes",
+    no: "No",
+    save: "Save travel details",
+    later: "I'll add this later",
+  },
+  /** Date pickers open around the wedding (14–16 Feb 2027). */
+  arrivalDates: { min: "2027-02-08", max: "2027-02-16" },
+  departureDates: { min: "2027-02-14", max: "2027-02-22" },
+  errors: {
+    name: "Please enter your name.",
+    phone: "Please enter a 10-digit mobile number.",
+    taken: "This number has already sent an RSVP from another phone. To change it, please call the family — their numbers are at the end of the invitation.",
+    offline: "We couldn't save that — please check your connection and try again.",
+    notConnected: "RSVP isn't switched on yet.",
+    retry: "Try again",
+  },
+};
+
+/**
+ * The guests' shared photos (GuestPhotos.tsx). Sharing opens once the family switches it on; until then the
+ * page says so.
+ */
+export const guestPhotos = {
+  eyebrow: "Shared by our guests",
+  title: "Guest Photos",
+  emptyTitle: "Your photos will live here",
+  emptyBody: "Soon you'll be able to share the moments you capture at the celebrations, and see everyone else's.",
+};

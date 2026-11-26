@@ -7,10 +7,10 @@ const NAV_SECTIONS = [
   { id: "venue", label: "Venue" },
   { id: "itinerary", label: "Events" },
   { id: "wardrobe", label: "Attire" },
-  { id: "gallery", label: "Gallery" },
+  { id: "gallery", label: "Our Story" },
   { id: "weather", label: "Weather" },
-  // the closing page, with both families' RSVP contacts
-  { id: "finale", label: "RSVP" },
+  // the guest's own RSVP, with the families' call list on the closing page just below it
+  { id: "rsvp", label: "RSVP" },
 ].filter((s) => s.id !== "venue" || venues.length > 0);
 
 export function BottomNav() {
@@ -56,7 +56,7 @@ export function BottomNav() {
                 onClick={() => document.getElementById(s.id)?.scrollIntoView({ behavior: "smooth", block: "start" })}
                 aria-current={isActive ? "true" : undefined}
                 // 15px title case: all six tabs fit a 360px phone at a readable size (12px capitals would not)
-                className={`px-[5px] py-4 font-display text-[15px] font-semibold leading-none tracking-[0.02em] transition-colors duration-500 sm:px-3 ${
+                className={`px-[4px] py-4 font-display text-[15px] font-semibold leading-none tracking-[0.01em] transition-colors duration-500 min-[380px]:px-[5px] sm:px-3 ${
                   isActive ? "text-gold-light" : "text-cream/60 hover:text-cream"
                 }`}
               >

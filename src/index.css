@@ -486,6 +486,47 @@
     transform: translate3d(0, 108vh, 0) rotate(380deg);
   }
 }
+/* the floral shower's DOM fallback (FloralShower.tsx): petals and marigolds thrown out of a point, then
+ * fluttering down and fading */
+.fallback-petal,
+.fallback-bloom {
+  position: absolute;
+  margin: -6px 0 0 -6px;
+  opacity: 0;
+  animation-name: fallback-burst;
+  animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+  animation-fill-mode: both;
+  will-change: transform, opacity;
+}
+.fallback-petal {
+  border-radius: 80% 10% 80% 10%;
+  box-shadow: inset -1px -1px 2px rgba(160, 70, 80, 0.25);
+}
+.fallback-bloom {
+  border-radius: 50%;
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 220, 140, 0.55),
+    inset -2px -2px 3px rgba(150, 60, 0, 0.35);
+}
+@keyframes fallback-burst {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.4) rotate(0deg);
+  }
+  8% {
+    opacity: 1;
+  }
+  35% {
+    transform: translate(var(--dx), var(--dy)) scale(1) rotate(calc(var(--spin) * 0.4));
+  }
+  80% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--dx) * 1.15), calc(var(--dy) + var(--fall))) scale(0.9) rotate(var(--spin));
+  }
+}
 @keyframes fade-in {
   0% {
     opacity: 0;
