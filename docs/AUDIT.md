@@ -43,7 +43,7 @@ Asset build scripts (Python, not part of the site bundle): `crest/` (crest artwo
 | 9 | Weather | `Weather` | Seasonal averages for the three days (static) |
 | 10 | Family | `Regards` | Royal panel: Welcome By / Special Request / Maternal Side (approved) |
 | — | Venue | `Venues` | Hidden: `venues` in `content.ts` is empty (waiting for venue details) |
-| 11 | RSVP | `RsvpSection` | Slide to say yes, name and mobile, people coming, travel details, room number; saved to the family's Google Sheet (docs/RSVP-SETUP.md); hidden in builds until `VITE_RSVP_URL` is set |
+| 11 | RSVP | `RsvpSection`, `HostView` | Personal invitation link + SMS code, attending, guests, meal, people, travel, encrypted ticket/PNR, review, confirmation; family view at `#host`. Server in `rsvp/server` (Apps Script + Google Sheet); see SETUP.md. Hidden in builds until `VITE_RSVP_URL` is set |
 | 12 | Closing | `Finale` | Full-page close, tap-to-call contacts for both families, Add to calendar |
 
 Always present after opening: `MusicPlayer` (toggle, top right), `BottomNav` (Home · Events · Attire ·
