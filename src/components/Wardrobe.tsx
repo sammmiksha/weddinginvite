@@ -109,9 +109,55 @@ const SLOT_MIN = -2;
 const SLOT_MAX = 5;
 
 /**
+ * The guests' entrance: the first time a poster stands in front (once per visit), its women walk in from the left
+ * and its men from the right onto the poster's empty stage, drift a touch past their places and settle; then the
+ * original poster fades in over them, so at rest the card is the poster itself. Each group moves as one: the guests
+ * in a group overlap, and one moving alone would show the hole where the guest in front of them was cut out.
+ */
+const ENTER_EASE = "cubic-bezier(0.33, 1, 0.68, 1)";
+const SETTLE_EASE = "cubic-bezier(0.45, 0, 0.55, 1)";
+/** The men set off this long after the women (ms). */
+const MEN_DELAY = 280;
+/** How far past their places the guests drift before settling back, in % of the poster's width. */
+const SETTLE = 1.2;
+
+/** A group's walk in from `side` (-1 left, 1 right): from beyond the poster's edge, a touch past its place, home. */
+function walkIn(el: HTMLElement, side: -1 | 1, delay: number, duration: number) {
+  const move = el.animate(
+    [
+      { transform: `translate3d(${side * 100}%,0,0)`, easing: ENTER_EASE },
+      { transform: `translate3d(${-side * SETTLE}%,0,0)`, offset: 0.8, easing: SETTLE_EASE },
+      { transform: "translate3d(0,0,0)" },
+    ],
+    { duration, delay, fill: "both" },
+  );
+  el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: duration * 0.35, delay, easing: "ease-out", fill: "both" });
+  return move.finished;
+}
+
+async function enter(card: HTMLElement, duration: number) {
+  const part = (name: string) => card.querySelector<HTMLImageElement>(`[data-part="${name}"]`)!;
+  const poster = part("poster");
+  const rest = () => {
+    poster.style.opacity = "1";
+  };
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return rest();
+  const imgs = [...card.querySelectorAll("img")];
+  try {
+    // on a slow connection the walk waits for its layers, so it never starts with a guest missing
+    imgs.forEach((img) => (img.loading = "eager"));
+    await Promise.all(imgs.map((img) => img.decode()));
+  } catch {
+    return rest();
+  }
+  await Promise.all([walkIn(part("women"), -1, 0, duration), walkIn(part("men"), 1, MEN_DELAY, duration)]);
+  poster.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: "ease", fill: "forwards" });
+}
+
+/**
  * The wardrobe as a showroom stage: the look in front stands large in the centre with the next ones queued
  * smaller to its right, its name written huge and faint behind it, and the whole stage takes the look's colour.
- * It only ever moves when the guest scrolls.
+ * It only ever moves when the guest scrolls, but for each poster's guests walking in, once, see enter().
  *
  * The section pins while the page scrolls past it, the scroll position driving the queue sideways (smoothed a
  * little for wheel steps); once the last look is in front the pin releases. On phones each look rests in front
@@ -250,6 +296,30 @@ export function Wardrobe() {
     };
   }, [wide, paint]);
 
+  // the guests' entrance: once the stage is on screen, each poster's the first time it stands in front
+  const [onScreen, setOnScreen] = useState(false);
+  const entered = useRef(new Set<number>());
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        io.disconnect();
+        setOnScreen(true);
+      },
+      { threshold: 0.45 },
+    );
+    io.observe(stage);
+    return () => io.disconnect();
+  }, [wide]);
+  useEffect(() => {
+    const card = cardRefs.current[active];
+    if (!onScreen || !card || entered.current.has(active)) return;
+    entered.current.add(active);
+    enter(card, wide ? 1700 : 1350);
+  }, [onScreen, active, wide]);
+
   /** Scrolls the page (the stage never animates on its own) to where look `k` stands in front. */
   const go = (k: number) => {
     const el = sectionRef.current;
@@ -299,7 +369,20 @@ export function Wardrobe() {
           aria-current={i === active ? "true" : undefined}
           className="ward-card absolute left-0 top-0 h-[var(--ch)] w-[var(--cw)] origin-center will-change-transform"
         >
-          <img src={card.poster} alt={`${card.name} wardrobe guide: ${card.attire}`} loading={i < 2 ? "eager" : "lazy"} draggable={false} width={900} height={1600} />
+          {/* the empty stage and the guests, who walk in once (enter()); then the poster itself, over them */}
+          <img data-part="stage" src={card.layers.stage} alt="" aria-hidden="true" loading={i < 2 ? "eager" : "lazy"} draggable={false} width={900} height={1600} className="absolute inset-0" />
+          <img data-part="men" src={card.layers.men} alt="" aria-hidden="true" loading={i < 2 ? "eager" : "lazy"} draggable={false} width={900} height={1600} className="absolute inset-0 opacity-0" />
+          <img data-part="women" src={card.layers.women} alt="" aria-hidden="true" loading={i < 2 ? "eager" : "lazy"} draggable={false} width={900} height={1600} className="absolute inset-0 opacity-0" />
+          <img
+            data-part="poster"
+            src={card.poster}
+            alt={`${card.name} wardrobe guide: ${card.attire}`}
+            loading={i < 2 ? "eager" : "lazy"}
+            draggable={false}
+            width={900}
+            height={1600}
+            className="absolute inset-0 opacity-0 motion-reduce:opacity-100"
+          />
         </button>
       ))}
 

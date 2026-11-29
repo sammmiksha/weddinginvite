@@ -270,7 +270,16 @@ export interface WardrobeLook {
   men: string;
   /** Finished 9:16 poster (title, attire frame and guests all in the image). */
   poster: string;
+  /** The poster cut into the layers its entrance moves (same canvas): the empty stage, the women and the men. */
+  layers: { stage: string; women: string; men: string };
 }
+
+/** Layers cut from a poster by wardrobe-split/build_wardrobe_split.py. */
+const split = (key: string) => ({
+  stage: a(`wardrobe/split/${key}-stage.webp`),
+  women: a(`wardrobe/split/${key}-women.webp`),
+  men: a(`wardrobe/split/${key}-men.webp`),
+});
 
 export const wardrobe: WardrobeLook[] = [
   {
@@ -281,6 +290,7 @@ export const wardrobe: WardrobeLook[] = [
     women: "Elegant Sarees",
     men: "Kurta Pyjama & Kurta Sets",
     poster: a("wardrobe/birad.jpg"),
+    layers: split("birad"),
   },
   {
     key: "bhajan",
@@ -290,6 +300,7 @@ export const wardrobe: WardrobeLook[] = [
     women: "Sarees, Suits & Anarkalis in saffron and orange",
     men: "Kurta Sets & Nehru Jackets in orange tones",
     poster: a("wardrobe/bhajan.jpg"),
+    layers: split("bhajan"),
   },
   {
     key: "maayra",
@@ -300,6 +311,7 @@ export const wardrobe: WardrobeLook[] = [
     women: "Sarees, Lehengas & Suits in pink",
     men: "Kurtas with jackets in pink shades",
     poster: a("wardrobe/maayra.jpg"),
+    layers: split("maayra"),
   },
   {
     key: "sangeet",
@@ -309,6 +321,7 @@ export const wardrobe: WardrobeLook[] = [
     women: "Sequin Sarees, Shimmer Lehengas & Gowns",
     men: "Embellished Kurtas, Indo-westerns & Tuxedos",
     poster: a("wardrobe/sangeet.jpg"),
+    layers: split("sangeet"),
   },
   {
     key: "carnival",
@@ -318,6 +331,7 @@ export const wardrobe: WardrobeLook[] = [
     women: "Rajputi Poshak",
     men: "Angrakha or Kurta with Safa",
     poster: a("wardrobe/carnival.jpg"),
+    layers: split("carnival"),
   },
   {
     key: "wedding",
@@ -328,6 +342,7 @@ export const wardrobe: WardrobeLook[] = [
     women: "Heavy Lehengas, Sarees & Shararas",
     men: "Sherwanis, Achkans & Bandhgalas",
     poster: a("wardrobe/wedding.jpg"),
+    layers: split("wedding"),
   },
 ];
 
