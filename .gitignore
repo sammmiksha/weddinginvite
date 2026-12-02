@@ -20,3 +20,6 @@ gahaela*.otf
 
 # audit screenshots (local review only)
 audit/screens/
+
+# placeholder art cut from the watermarked reference (preview/opening.html only); kept local
+public/demo/
