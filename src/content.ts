@@ -266,8 +266,8 @@ export interface WardrobeLook {
   /** Small caps line under the title, e.g. the event's other name. */
   subtitle?: string;
   attire: string;
-  women: string;
-  men: string;
+  /** The guide's rows under the attire, as [label, text], e.g. ["Women", "Elegant Sarees"]. */
+  guide: [string, string][];
   /** Finished 9:16 poster (title, attire frame and guests all in the image). */
   poster: string;
   /** The poster cut into the layers its entrance moves (same canvas): the empty stage, the women and the men. */
@@ -287,8 +287,10 @@ export const wardrobe: WardrobeLook[] = [
     date: "14 February, 2027",
     name: "Birad",
     attire: "Sari & Kurta",
-    women: "Elegant Sarees",
-    men: "Kurta Pyjama & Kurta Sets",
+    guide: [
+      ["Women", "Elegant Sarees"],
+      ["Men", "Kurta Pyjama & Kurta Sets"],
+    ],
     poster: a("wardrobe/birad.jpg"),
     layers: split("birad"),
   },
@@ -297,8 +299,7 @@ export const wardrobe: WardrobeLook[] = [
     date: "14 February, 2027",
     name: "Bhajan Jamming",
     attire: "Shades of Orange",
-    women: "Sarees, Suits & Anarkalis in saffron and orange",
-    men: "Kurta Sets & Nehru Jackets in orange tones",
+    guide: [["Fit Check", "Anything in Orange"]],
     poster: a("wardrobe/bhajan.jpg"),
     layers: split("bhajan"),
   },
@@ -308,8 +309,10 @@ export const wardrobe: WardrobeLook[] = [
     name: "Maayra",
     subtitle: "Groom side & Bride side",
     attire: "Shades of Pink",
-    women: "Sarees, Lehengas & Suits in pink",
-    men: "Kurtas with jackets in pink shades",
+    guide: [
+      ["Women", "Sarees, Lehengas & Suits in pink"],
+      ["Men", "Kurtas with jackets in pink shades"],
+    ],
     poster: a("wardrobe/maayra.jpg"),
     layers: split("maayra"),
   },
@@ -318,8 +321,10 @@ export const wardrobe: WardrobeLook[] = [
     date: "15 February, 2027",
     name: "Sangeet",
     attire: "Glitz & Glam",
-    women: "Sequin Sarees, Shimmer Lehengas & Gowns",
-    men: "Embellished Kurtas, Indo-westerns & Tuxedos",
+    guide: [
+      ["Women", "Sequin Sarees, Shimmer Lehengas & Gowns"],
+      ["Men", "Embellished Kurtas, Indo-westerns & Tuxedos"],
+    ],
     poster: a("wardrobe/sangeet.jpg"),
     layers: split("sangeet"),
   },
@@ -327,9 +332,11 @@ export const wardrobe: WardrobeLook[] = [
     key: "carnival",
     date: "16 February, 2027",
     name: "Rajasthani Carnival",
-    attire: "Rajputi",
-    women: "Rajputi Poshak",
-    men: "Angrakha or Kurta with Safa",
+    attire: "Leheriya & Rajputi",
+    guide: [
+      ["Colour", "Any colour of your choice"],
+      ["Vibe", "Let the Rajasthani feel come!"],
+    ],
     poster: a("wardrobe/carnival.jpg"),
     layers: split("carnival"),
   },
@@ -339,8 +346,10 @@ export const wardrobe: WardrobeLook[] = [
     name: "Wedding",
     subtitle: "Baarat · Reception · Phere",
     attire: "Royal Indian · Nawabi",
-    women: "Heavy Lehengas, Sarees & Shararas",
-    men: "Sherwanis, Achkans & Bandhgalas",
+    guide: [
+      ["Women", "Heavy Lehengas, Sarees & Shararas"],
+      ["Men", "Sherwanis, Achkans & Bandhgalas"],
+    ],
     poster: a("wardrobe/wedding.jpg"),
     layers: split("wedding"),
   },

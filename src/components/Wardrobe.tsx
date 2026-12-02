@@ -423,14 +423,12 @@ export function Wardrobe() {
       <div className={`absolute z-40 flex items-end ${wide ? "bottom-[84px] right-9 flex-col gap-4" : "inset-x-5 bottom-5"}`}>
         {wide && (
           <dl key={look.key} className="ward-guide animate-rise">
-            <div>
-              <dt>Women</dt>
-              <dd>{look.women}</dd>
-            </div>
-            <div>
-              <dt>Men</dt>
-              <dd>{look.men}</dd>
-            </div>
+            {look.guide.map(([label, text]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{text}</dd>
+              </div>
+            ))}
           </dl>
         )}
         <div className={`flex items-center gap-3 ${wide ? "" : "w-full"}`}>
@@ -537,14 +535,12 @@ function Discover({ index, onClose }: { index: number; onClose: () => void }) {
           {look.subtitle && <p className="ward-caps mt-1 text-[#fbf3e4]/70">{look.subtitle}</p>}
           <p className="ward-edition">{look.attire}</p>
           <dl className="ward-guide ward-guide--sheet mt-6">
-            <div>
-              <dt>Women</dt>
-              <dd>{look.women}</dd>
-            </div>
-            <div>
-              <dt>Men</dt>
-              <dd>{look.men}</dd>
-            </div>
+            {look.guide.map(([label, text]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{text}</dd>
+              </div>
+            ))}
           </dl>
         </div>
       </div>

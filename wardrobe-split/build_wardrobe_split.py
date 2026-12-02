@@ -13,10 +13,11 @@ recompose the original: each pixel belongs to exactly one guest or the stage. Th
 the women's (the women are on top) so their shared edge has no seam. Props standing in front of a guest (a
 harmonium, a flower plate) stay on the stage.
 
-Run from the project root: python wardrobe-split/build_wardrobe_split.py
+Run from the project root: python wardrobe-split/build_wardrobe_split.py [key ...]  (no keys: every poster)
 """
 
 import os
+import sys
 
 import cv2
 import numpy as np
@@ -37,6 +38,7 @@ BG = 99
 #   are guests, or "women" and "men" for every guest of that group in the line's rows
 # - floor: (x_max, y_min) background below a hem that stands on the floor with no outline
 # - outline (optional): (min channel, max spread) for an outline pixel; the default is a crisp white outline
+# - front (optional): polygons of props standing in front of the guests with no outline; always background
 POSTERS = {
     "wedding": {
         "women": {
@@ -82,14 +84,15 @@ POSTERS = {
     },
     "bhajan": {
         "women": {
-            "seated-lehenga": [(102, 1327), (112, 1092), (204, 1480)],
-            "orange-anarkali": [(194, 969), (209, 806), (255, 1173)],
-            "yellow-saree": [(398, 1173), (372, 847), (449, 1276)],
+            "seated-lehenga": [(102, 1327), (112, 1092), (204, 1480), (232, 1320)],
+            "orange-anarkali": [(194, 969), (209, 806), (255, 1173), (300, 1315)],
+            "yellow-saree": [(398, 1173), (372, 847), (449, 1276), (330, 1290)],
         },
         "men": {
             "cream-jacket": [(531, 969), (526, 786), (551, 1173)],
             "orange-jacket": [(755, 969), (735, 755), (816, 1122), (840, 1150), (850, 1220)],
-            "seated-jacket": [(663, 1173), (633, 1031), (796, 1327), (806, 1378), (570, 1310), (600, 1290), (720, 1380)],
+            "seated-jacket": [(663, 1173), (633, 1031), (796, 1327), (806, 1378), (570, 1310), (600, 1290), (720, 1380),
+                              (821, 1260)],
         },
         "bg_top": 690,
         # between the heads, then the props in front: harmonium, dholak, cushions, marigold bowl, diyas, carpet
@@ -107,6 +110,8 @@ POSTERS = {
         ],
         "floor": [],
         "outline": (200, 60),
+        # the harmonium's lid and keys meet the saris with no edge; the seated lehenga's hem runs over its left side
+        "front": [[(290, 1321), (546, 1333), (546, 1500), (345, 1500), (300, 1380), (288, 1335)]],
     },
     "maayra": {
         "women": {
@@ -159,13 +164,13 @@ POSTERS = {
             "green-poshak": [(571, 1429), (592, 1153), (510, 1531)],
         },
         "men": {
-            "cream-angrakha": [(571, 969), (546, 806), (612, 1071)],
+            "cream-angrakha": [(571, 969), (546, 806), (612, 1071), (527, 900)],
             "maroon-angrakha": [(806, 969), (770, 806), (867, 1071)],
             "seated-angrakha": [(755, 1276), (704, 1020), (796, 1429)],
         },
         "bg_top": 740,
         # the camel and the crowd, then the painted chest in the bottom-left corner
-        "bg": [(61, 969), (153, 816), (204, 918), (347, 918), (474, 867), (663, 816), (888, 867), (20, 1173),
+        "bg": [(61, 969), (153, 816), (180, 918), (347, 918), (474, 867), (663, 816), (888, 867), (20, 1173),
                (41, 1480), (92, 1561)],
         "splits": [
             (
@@ -215,6 +220,10 @@ def segment(rgb: np.ndarray, spec: dict) -> tuple[np.ndarray, dict[str, int]]:
     yy, xx = np.mgrid[0:h, 0:w]
     for name, x_max, y_min in spec["floor"]:
         lab[(lab == ids[name]) & (yy > y_min) & (xx < x_max)] = BG
+    for poly in spec.get("front", []):
+        prop = np.zeros((h, w), np.uint8)
+        cv2.fillPoly(prop, [np.array(poly, np.int32)], 1)
+        lab[prop > 0] = BG
     return lab, ids
 
 
@@ -271,7 +280,8 @@ def take_outlines(rgb: np.ndarray, women: np.ndarray, men: np.ndarray) -> tuple[
 def main() -> None:
     os.makedirs(OUT, exist_ok=True)
     sess = ort.InferenceSession(MODEL, providers=["CPUExecutionProvider"])
-    for key, spec in POSTERS.items():
+    for key in sys.argv[1:] or POSTERS:
+        spec = POSTERS[key]
         rgb = np.array(Image.open(os.path.join(SRC, f"{key}.jpg")).convert("RGB"))
         lab, ids = segment(rgb, spec)
         women = np.isin(lab, [ids[n] for n in spec["women"]])
