@@ -143,12 +143,14 @@ function Envelope({ opening }: { opening: boolean }) {
         className="absolute inset-x-[8%] top-[7%] z-[3] h-[80%] rounded-[3px] bg-cream p-[5%] shadow-[0_-6px_18px_rgba(40,4,8,0.35)]"
         style={{ animation: opening ? "envelope-card 3s linear both" : "none" }}
       >
-        <div className="flex h-full flex-col items-center border border-gold/70 pt-[8%] outline outline-1 outline-offset-[-5px] outline-gold/40">
-          <img src={assets.decor.ganesh} alt="" className="h-[18%] w-auto" />
-          <p className="mt-[5%] font-swash text-[clamp(1.4rem,7vw,2rem)] leading-tight text-maroon-deep">
-            {couple.groom} &amp; {couple.bride}
+        {/* the name card: Shiv ji's hand with the lotus at the top, the names, Parvati ji's hand below; sized to the
+         * card (container units) so it reads the same at every screen width */}
+        <div className="@container relative h-full overflow-hidden border border-gold/70 outline outline-1 outline-offset-[-5px] outline-gold/40">
+          <img src={assets.cover.nameCard.handShiva} alt="" className="absolute right-[-4%] top-[5%] w-[64%] select-none" />
+          <p className="absolute inset-x-0 top-[42%] text-center font-swash text-[11cqw] leading-[1.05] text-maroon-deep">
+            {couple.groom} <span className="text-[0.6em] text-gold-deep">&amp;</span> {couple.bride}
           </p>
-          <Ornament className="mt-[4%] scale-75 text-gold-deep" show />
+          <img src={assets.cover.nameCard.handParvati} alt="" className="absolute left-[-4%] top-[64%] w-[60%] select-none" />
         </div>
       </div>
 

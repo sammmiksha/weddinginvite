@@ -237,9 +237,13 @@ export function Wardrobe() {
     const measure = () => {
       const w = stage.clientWidth;
       const h = stage.clientHeight;
-      const cy = h * (wide ? 0.41 : 0.4);
-      // wide: the poster's foot stays above the lettering block, which takes the stage's bottom ~230px
-      const ch = wide ? Math.min(h * 0.58, 560, 2 * (h - 230 - cy)) : Math.min(h * 0.5, w * 0.56 * (16 / 9));
+      // the posters stand on the page with no lettering beside them (each poster carries its look's name and attire):
+      // wide: between the top row (pills, title, counter; ~90px) and the controls over the navigation (~170px);
+      // phones: between the day pills (top 44px) and the row of arrows and Discover (bottom 64px)
+      const top = wide ? 90 : 44;
+      const band = h - top - (wide ? 170 : 64);
+      const ch = wide ? Math.min(band, 680) : Math.min(band, w * 0.86 * (16 / 9));
+      const cy = top + band / 2;
       const cw = (ch * 9) / 16;
       geo.current = { w, h, cw, ch, cy };
       stage.style.setProperty("--cw", `${cw}px`);
@@ -332,12 +336,13 @@ export function Wardrobe() {
   const look = wardrobe[active];
   const day = dayOf(active);
   const roundBtn =
-    "grid size-11 shrink-0 place-items-center rounded-full border border-[#fbf3e4]/55 text-[#fbf3e4] transition hover:bg-[#fbf3e4]/15 disabled:pointer-events-none disabled:opacity-30";
+    "grid size-11 shrink-0 place-items-center rounded-full border border-maroon-deep/40 bg-cream/70 text-maroon-deep transition hover:bg-cream disabled:pointer-events-none disabled:opacity-30";
 
+  // no stage behind the posters: they stand on the page itself, with maroon lettering and controls
   const stage = (
     <div
       ref={stageRef}
-      className={`ward-stage relative isolate overflow-hidden rounded-[22px] text-[#fbf3e4] ${
+      className={`ward-stage ward-stage--bare relative isolate overflow-hidden text-maroon-deep ${
         wide ? "h-full w-full" : "mx-auto min-h-0 w-[calc(100%-9vw)] flex-1"
       }`}
     >
@@ -387,7 +392,7 @@ export function Wardrobe() {
       ))}
 
       {/* top: the days and the counter */}
-      <div className="absolute inset-x-5 top-5 z-40 flex items-center justify-between gap-3 sm:inset-x-9 sm:top-6">
+      <div className={`absolute z-40 flex items-center gap-3 ${wide ? "inset-x-9 top-6 justify-between" : "inset-x-0 top-0 justify-center"}`}>
         <div className="flex gap-2">
           {days.map((d, k) => (
             <button
@@ -404,33 +409,15 @@ export function Wardrobe() {
         </div>
         {wide && <p className="ward-title-pill">Wardrobe Guide</p>}
         {wide && (
-          <p className="ward-caps tabular-nums text-[#fbf3e4]/80" aria-live="polite">
+          <p className="ward-caps tabular-nums text-maroon-deep/70" aria-live="polite">
+            <span className="sr-only">{look.name}, </span>
             {pad(active + 1)} / {pad(n)}
           </p>
         )}
       </div>
 
-      {/* bottom left: what this look is */}
-      <div key={look.key} className={`absolute z-40 ${wide ? "bottom-[84px] left-9 max-w-[52%]" : "inset-x-5 bottom-[84px]"}`}>
-        <p className="ward-caps animate-rise tabular-nums text-[#fbf3e4]/75">
-          {wide ? `Wardrobe Guide · ${days[day].label}` : `${pad(active + 1)} / ${pad(n)}`} · {look.date.replace(",", "")}
-        </p>
-        <h3 className="ward-name animate-rise [animation-delay:0.05s]">{look.name}</h3>
-        <p className="ward-edition animate-rise [animation-delay:0.1s]">{look.attire}</p>
-      </div>
-
-      {/* bottom right (a row along the bottom on phones): the guidance, the arrows and Discover */}
-      <div className={`absolute z-40 flex items-end ${wide ? "bottom-[84px] right-9 flex-col gap-4" : "inset-x-5 bottom-5"}`}>
-        {wide && (
-          <dl key={look.key} className="ward-guide animate-rise">
-            {look.guide.map(([label, text]) => (
-              <div key={label}>
-                <dt>{label}</dt>
-                <dd>{text}</dd>
-              </div>
-            ))}
-          </dl>
-        )}
+      {/* along the bottom: the arrows, the counter (phones) and Discover, which opens the women's and men's guidance */}
+      <div className={`absolute z-40 flex ${wide ? "bottom-[96px] left-1/2 -translate-x-1/2" : "inset-x-0 bottom-2"}`}>
         <div className={`flex items-center gap-3 ${wide ? "" : "w-full"}`}>
           <button type="button" onClick={() => go(active - 1)} disabled={active === 0} aria-label="Previous look" className={roundBtn}>
             <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
@@ -442,6 +429,12 @@ export function Wardrobe() {
               <path d="m9 6 6 6-6 6" />
             </svg>
           </button>
+          {!wide && (
+            <p className="ward-caps whitespace-nowrap tabular-nums text-maroon-deep/70" aria-live="polite">
+              <span className="sr-only">{look.name}, </span>
+              {pad(active + 1)} / {pad(n)}
+            </p>
+          )}
           <button type="button" onClick={() => setOpen(true)} className={`ward-discover ${wide ? "" : "ml-auto"}`}>
             Discover
             <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
@@ -452,7 +445,7 @@ export function Wardrobe() {
       </div>
 
       {/* progress hairline along the stage's foot */}
-      <div aria-hidden="true" className="absolute inset-x-0 bottom-0 z-40 h-[2px] bg-[#fbf3e4]/12">
+      <div aria-hidden="true" className="absolute inset-x-0 bottom-0 z-40 h-[2px] bg-maroon-deep/10">
         <div ref={barRef} className="h-full origin-left bg-[#e9cf98]" style={{ transform: "scaleX(0)" }} />
       </div>
     </div>
@@ -464,7 +457,7 @@ export function Wardrobe() {
       <section ref={sectionRef} aria-label="Wardrobe guide" className="relative z-10" style={{ height: `calc(100svh + ${(n - 1) * SCROLL_SVH}svh)` }}>
         {wide ? (
           // the stage fills the page up to its gold border (4.2% of the width, 2.4% of the height); the
-          // navigation floats over its foot, so the lettering and controls sit above it
+          // navigation floats over its foot, so the controls sit above it
           <div className="sticky top-0 h-svh px-[calc(4.2vw+2px)] py-[calc(2.4svh+2px)]">{stage}</div>
         ) : (
           // phones: the title, then the stage down to just above the bottom navigation

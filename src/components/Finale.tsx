@@ -41,16 +41,16 @@ function RsvpColumn({ title, label, contacts, style }: { title: string; label: s
         <span className="hidden sm:inline">RSVP · </span>
         {title}
       </p>
-      <p className="mb-2 font-display text-[0.8rem] italic text-gold-light/80 sm:mb-3 sm:text-base">{label}</p>
-      <ul className="space-y-1.5 sm:space-y-2.5">
+      <p className="mb-1.5 font-display text-[0.8rem] italic text-gold-light/80 sm:mb-3 sm:text-base">{label}</p>
+      <ul className="space-y-1 sm:space-y-2.5">
         {contacts.map((c) => (
           <li key={c.phone}>
-            {/* the touch area reaches 3px into the gaps above and below: 45px tall without moving the layout */}
-            <a href={`tel:+91${c.phone}`} className="group relative block before:absolute before:inset-x-0 before:-inset-y-[3px] before:content-['']">
-              <span className="block font-display text-[0.95rem] font-bold uppercase leading-tight text-cream transition-colors group-hover:text-gold-light sm:text-[1.35rem]">
+            {/* the touch area reaches 2px into the gaps above and below without moving the layout */}
+            <a href={`tel:+91${c.phone}`} className="group relative block before:absolute before:inset-x-0 before:-inset-y-[2px] before:content-['']">
+              <span className="block font-display text-[clamp(0.74rem,3.4vw,0.82rem)] font-bold uppercase leading-[1.15] tracking-[0.01em] text-cream transition-colors group-hover:text-gold-light sm:text-[1.35rem] sm:leading-tight sm:tracking-normal">
                 {c.name}
               </span>
-              <span className="block font-display text-[0.85rem] tracking-[0.08em] tabular-nums lining-nums text-gold-light sm:text-base">
+              <span className="block font-display text-[0.78rem] leading-[1.25] tracking-[0.06em] tabular-nums lining-nums text-gold-light sm:text-base sm:leading-normal sm:tracking-[0.08em]">
                 {c.phone.slice(0, 5)} {c.phone.slice(5)}
               </span>
             </a>
@@ -102,7 +102,7 @@ export function Finale() {
       </div>
 
       {/* headline with the couple's names signed across it */}
-      <div className="relative z-10 mx-auto mt-[5vh] w-full max-w-4xl px-4 text-center sm:mt-[1vh]">
+      <div className="relative z-10 mx-auto mt-[3vh] w-full max-w-4xl px-4 text-center sm:mt-[1vh]">
         <p
           aria-hidden="true"
           className="pointer-events-none absolute left-1/2 top-[-0.85em] z-20 -translate-x-[42%] -rotate-[8deg] whitespace-nowrap font-swash text-[clamp(1.9rem,8vw,5.4rem)] leading-none text-gold-light [filter:drop-shadow(0_3px_8px_rgba(0,0,0,0.5))]"
@@ -127,7 +127,7 @@ export function Finale() {
       </div>
 
       {/* RSVP: groom's family left, bride's family right; beside the couple on wide screens, above them on phones */}
-      <div className="relative z-30 mt-5 grid grid-cols-2 gap-3 px-5 text-center sm:absolute sm:inset-x-0 sm:top-[54%] sm:mt-0 sm:-translate-y-1/2 sm:grid-cols-[1fr_minmax(0,1.5fr)_1fr] sm:px-10">
+      <div className="relative z-30 mt-3 grid grid-cols-2 gap-x-2 gap-y-3 px-4 text-center sm:absolute sm:inset-x-0 sm:top-[54%] sm:mt-0 sm:-translate-y-1/2 sm:grid-cols-[1fr_minmax(0,1.5fr)_1fr] sm:gap-3 sm:px-10">
         {/* phones: one shared heading; wide screens carry "RSVP ·" in each column's title */}
         <p className="eyebrow col-span-2 -mb-1 text-gold-light sm:hidden" style={rise(0.55, 12)}>
           RSVP

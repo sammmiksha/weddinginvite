@@ -4,11 +4,11 @@ import { venues } from "../content";
 /** The invitation's sections in page order. */
 const NAV_SECTIONS = [
   { id: "home", label: "Home" },
-  { id: "venue", label: "Venue" },
   { id: "itinerary", label: "Events" },
   { id: "wardrobe", label: "Attire" },
   { id: "gallery", label: "Our Story" },
   { id: "weather", label: "Weather" },
+  { id: "venue", label: "Venue" },
   // the families' tap-to-call RSVP contacts on the closing page
   { id: "finale", label: "RSVP" },
 ].filter((s) => s.id !== "venue" || venues.length > 0);
@@ -45,7 +45,7 @@ export function BottomNav() {
       className="fixed inset-x-3 z-[60] mx-auto max-w-xl rounded-full border border-gold/40 bg-crimson/95 shadow-[0_14px_34px_-14px_rgba(40,0,8,0.7)] backdrop-blur-xl"
       style={{ bottom: "calc(env(safe-area-inset-bottom) + 10px)" }}
     >
-      <ul ref={listRef} className="relative mx-auto flex max-w-xl justify-between overflow-x-auto rounded-full px-2 [scrollbar-width:none] sm:px-3 [&::-webkit-scrollbar]:hidden">
+      <ul ref={listRef} className="relative mx-auto flex max-w-xl justify-between overflow-x-auto rounded-full px-1 [scrollbar-width:none] sm:px-3 [&::-webkit-scrollbar]:hidden">
         {NAV_SECTIONS.map((s) => {
           const isActive = active === s.id;
           return (
@@ -55,8 +55,8 @@ export function BottomNav() {
                 data-id={s.id}
                 onClick={() => document.getElementById(s.id)?.scrollIntoView({ behavior: "smooth", block: "start" })}
                 aria-current={isActive ? "true" : undefined}
-                // 15px title case: all six tabs fit a 360px phone at a readable size (12px capitals would not)
-                className={`px-[4px] py-4 font-display text-[15px] font-semibold leading-none tracking-[0.01em] transition-colors duration-500 min-[380px]:px-[5px] sm:px-3 ${
+                // title case at 13–15px, scaling with the screen: all seven tabs fit a 360px phone without scrolling
+                className={`px-[3px] py-4 font-display text-[clamp(13px,3.75vw,15px)] font-semibold leading-none tracking-[0.01em] transition-colors duration-500 sm:px-3 ${
                   isActive ? "text-gold-light" : "text-cream/60 hover:text-cream"
                 }`}
               >

@@ -1,10 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
-import { album, couple } from "../content";
-import { dwell, pinnedProgress, useReducedMotion } from "../useScrollProgress";
+import { album, couple, noNazar } from "../content";
+import { dwell, useReducedMotion } from "../useScrollProgress";
 import { SectionHeading } from "./SectionHeading";
 
 const n = album.length;
+/** Page scroll (svh) the No Nazar message takes to fade away before the photos come in. */
+const INTRO_SVH = 90;
 /** Catch-up time constant (ms) that eases the row after each scroll step; it settles exactly on the scroll position. */
 const SCRUB_MS = 150;
 /** Page scroll (px) per pixel the row slides: on a phone about one full swipe up moves to the next photo. */
@@ -17,6 +19,44 @@ const MAX_ANGLE = 20;
 const MAX_YAW = 26;
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const alt = (i: number) => `${couple.groom} and ${couple.bride}, ${album[i].tag}`;
+
+/** A glass nazar bead: cobalt glass, white ring, sky-blue iris, dark pupil, glints and a gold rim. */
+function NazarBead() {
+  return (
+    <svg viewBox="0 0 64 64" className="w-16 drop-shadow-[0_8px_14px_rgba(20,40,110,0.35)] sm:w-20" aria-hidden="true">
+      <defs>
+        <radialGradient id="nazar-cobalt" cx="35%" cy="30%" r="75%">
+          <stop offset="0" stopColor="#5A8FEA" />
+          <stop offset="0.55" stopColor="#1F4FB8" />
+          <stop offset="1" stopColor="#102C72" />
+        </radialGradient>
+        <radialGradient id="nazar-sky" cx="40%" cy="35%" r="70%">
+          <stop offset="0" stopColor="#A9DCF7" />
+          <stop offset="1" stopColor="#3A97D6" />
+        </radialGradient>
+      </defs>
+      <circle cx="32" cy="32" r="29" fill="url(#nazar-cobalt)" stroke="var(--gold-muted)" strokeWidth="2" />
+      <circle cx="32" cy="32" r="18.5" fill="#FBF6EA" />
+      <circle cx="32" cy="32" r="12.5" fill="url(#nazar-sky)" />
+      <circle cx="32" cy="32" r="6.5" fill="#0E1A33" />
+      <ellipse cx="22" cy="19" rx="7" ry="3.4" fill="#fff" opacity="0.6" transform="rotate(-35 22 19)" />
+    </svg>
+  );
+}
+
+/**
+ * Where the page is in the pinned section: `intro` (0–1) through the No Nazar message's stretch of scroll, then
+ * `row` (0–1) through the photos.
+ */
+function progressOf(el: HTMLElement) {
+  const vh = window.innerHeight;
+  const rect = el.getBoundingClientRect();
+  const introPx = (INTRO_SVH / 100) * vh;
+  return {
+    intro: clamp(-rect.top / introPx, 0, 1),
+    row: clamp((-rect.top - introPx) / Math.max(1, rect.height - vh - introPx), 0, 1),
+  };
+}
 
 function Lightbox({ index, onClose, onStep }: { index: number; onClose: () => void; onStep: (step: number) => void }) {
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -87,10 +127,12 @@ function Lightbox({ index, onClose, onStep }: { index: number; onClose: () => vo
 
 /**
  * The album as framed photographs hanging in a horizontal row from a turned maroon rail, each on two silk cords
- * from a gold ring. The section pins while the page scrolls past it and the vertical scroll carries the row
- * sideways (on phones each frame rests in the middle for a stretch before the next slides in); as it moves,
- * every frame sways like a pendulum on its own cord length and twists a little, showing the depth of its
- * moulding, then settles back to a slow idle drift. Tapping a frame opens the photo full screen.
+ * from a gold ring. The section pins while the page scrolls past it. First a "No Nazar" message with a glass bead
+ * fills the screen and, as the guest scrolls, floats up, softens and fades; the heading and the first photo come
+ * in as it goes. Then the vertical scroll carries the row sideways (on phones each frame rests in the middle for
+ * a stretch before the next slides in); as it moves, every frame sways like a pendulum on its own cord length and
+ * twists a little, showing the depth of its moulding, then settles back to a slow idle drift. Tapping a frame
+ * opens the photo full screen.
  */
 export function Gallery() {
   const [open, setOpen] = useState<number | null>(null);
@@ -232,7 +274,12 @@ export function Gallery() {
     let shown = -1;
     const target = () => {
       const el = sectionRef.current;
-      return el ? rowAtRef.current(pinnedProgress(el.getBoundingClientRect(), window.innerHeight)) : 0;
+      if (!el) return 0;
+      const { intro, row } = progressOf(el);
+      // the message is gone by 55% of its stretch; the story comes in from 45% and is all there by 85%
+      el.style.setProperty("--nazar-out", clamp((intro - 0.05) / 0.5, 0, 1).toFixed(3));
+      el.style.setProperty("--story-in", clamp((intro - 0.45) / 0.4, 0, 1).toFixed(3));
+      return rowAtRef.current(row);
     };
     const tick = (now: number) => {
       const sc = scrollerRef.current;
@@ -271,16 +318,37 @@ export function Gallery() {
     const k = clamp(Math.round(sc.scrollLeft / pt) + dir, 0, Math.ceil(travel / pt));
     const p = window.matchMedia(NARROW_QUERY).matches ? Math.min(1, (k * pt) / travel) : Math.min(travel, k * pt) / travel;
     const top = el.getBoundingClientRect().top + window.scrollY;
-    window.scrollTo({ top: top + p * (el.offsetHeight - window.innerHeight), behavior: "smooth" });
+    const introPx = (INTRO_SVH / 100) * window.innerHeight;
+    window.scrollTo({ top: top + introPx + p * (el.offsetHeight - window.innerHeight - introPx), behavior: "smooth" });
   };
 
   const arrow =
     "grid size-11 place-items-center rounded-full border border-gold/60 bg-cream/80 text-maroon-deep shadow-sm transition-opacity hover:bg-cream disabled:pointer-events-none disabled:opacity-0";
 
   return (
-    <section ref={sectionRef} aria-label="Our Story" className="relative z-10" style={{ height: `calc(100svh + ${travel * SCROLL_PER_PX}px)` }}>
+    <section
+      ref={sectionRef}
+      aria-label="Our Story"
+      className="relative z-10"
+      style={{ height: `calc(100svh + ${INTRO_SVH}svh + ${travel * SCROLL_PER_PX}px)`, "--nazar-out": 0, "--story-in": 0 } as CSSProperties}
+    >
       {/* pinned: the heading, the row and the arrows, kept clear of the bottom navigation */}
       <div className="sticky top-0 flex h-svh flex-col justify-center pb-[84px] pt-2 sm:pb-24">
+        {/* first, No Nazar: it floats up, softens and fades as the guest scrolls into the story */}
+        <div
+          className="pointer-events-none absolute inset-0 z-30 flex flex-col items-center justify-center gap-4 pb-[84px] text-center sm:pb-24"
+          style={{
+            opacity: "calc(1 - var(--nazar-out))",
+            transform: "translateY(calc(var(--nazar-out) * -50px))",
+            filter: "blur(calc(var(--nazar-out) * 6px))",
+          }}
+        >
+          <NazarBead />
+          <p className="whitespace-nowrap font-swash text-[clamp(3.6rem,17vw,6.5rem)] leading-none text-maroon">{noNazar.text}</p>
+          <p className="eyebrow text-maroon/60">{noNazar.hint}</p>
+        </div>
+
+        <div className="flex flex-col justify-center" style={{ opacity: "var(--story-in)", transform: "translateY(calc((1 - var(--story-in)) * 24px))" }}>
         <div className="px-5">
           <SectionHeading eyebrow="Moments we treasure" title="Our Story" className="mb-0 sm:mb-4" />
         </div>
@@ -357,7 +425,8 @@ export function Gallery() {
             </svg>
           </button>
         </div>
-      </div>
+        </div>
+        </div>
 
       {/* portalled to <body>: the section's own stacking context would otherwise keep it under the navigation */}
       {open !== null && createPortal(<Lightbox index={open} onClose={close} onStep={step} />, document.body)}

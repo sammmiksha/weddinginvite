@@ -13,6 +13,7 @@ import { MusicPlayer } from "./components/MusicPlayer";
 import { Gallery } from "./components/Gallery";
 import { GuestPhotos } from "./components/GuestPhotos";
 import { Regards } from "./components/Regards";
+import { Petals } from "./components/Petals";
 import { Ornament } from "./components/SectionHeading";
 import { Venues } from "./components/Venues";
 import { Wardrobe } from "./components/Wardrobe";
@@ -46,6 +47,7 @@ export default function App() {
         aria-hidden="true"
       />
       {opened && <GoldDust className="fixed inset-0 z-[5] h-full w-full" count={22} rgb="196,148,62" />}
+      {opened && <Petals />}
       <MusicPlayer />
 
       {!coverGone && (
@@ -118,7 +120,7 @@ export default function App() {
             <div id="wardrobe" className="scroll-mt-4">
               <Wardrobe />
             </div>
-            {/* the couple's story as hanging frames; the photo story (PhotoStory.tsx) is on hold until the client decides on its lines */}
+            {/* the couple's story as hanging frames, the No Nazar charm first; the photo story (PhotoStory.tsx) is on hold until the client decides on its lines */}
             <div id="gallery" className="scroll-mt-4">
               <Gallery />
             </div>
@@ -128,12 +130,12 @@ export default function App() {
             <div id="weather" className="scroll-mt-4">
               <Weather />
             </div>
-            <Regards key={chosen.label} side={chosen} />
             {venues.length > 0 && (
               <div id="venue" className="scroll-mt-4">
                 <Venues />
               </div>
             )}
+            <Regards key={chosen.label} side={chosen} />
             {credits.length > 0 && (
               <footer className="relative z-10 mx-auto w-full max-w-3xl px-6 pb-24 pt-6 text-center sm:px-10">
                 <div className="mx-auto mb-3 h-px w-16 bg-gold/50" />

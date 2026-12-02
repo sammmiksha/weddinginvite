@@ -5,15 +5,12 @@ import { SectionHeading } from "./SectionHeading";
 export function Venues() {
   return (
     <section className="relative z-10 mx-auto w-full max-w-3xl px-6 pb-20 sm:px-10 sm:pb-28">
-      <SectionHeading eyebrow="Where to find us" title="The Venues" />
-      <div className="grid grid-cols-2 gap-3 sm:gap-6">
+      <SectionHeading eyebrow="Where to find us" title={venues.length > 1 ? "The Venues" : "The Venue"} />
+      <div className={venues.length > 1 ? "grid grid-cols-2 gap-3 sm:gap-6" : "mx-auto grid max-w-sm"}>
         {venues.map((v, i) => (
           <Reveal key={v.key} delay={i * 0.1}>
-            <article className="grid h-full grid-rows-[auto_3.4rem_2.6rem_auto] text-center sm:grid-rows-[auto_4rem_3rem_auto]">
-              <div className="aspect-[4/3] overflow-hidden rounded-[22px] border border-gold/60 bg-cream p-1 shadow-[0_20px_44px_-24px_rgba(60,20,10,0.55)] [&>img]:rounded-[18px]">
-                <img src={v.image} alt={v.alt} loading="lazy" className="h-full w-full object-cover" />
-              </div>
-              <p className="mt-3 flex items-center justify-center font-display text-base uppercase leading-snug tracking-[0.12em] text-maroon-deep sm:text-lg">
+            <article className="grid h-full grid-rows-[3.4rem_2.6rem_auto] text-center sm:grid-rows-[4rem_3rem_auto]">
+              <p className="flex items-center justify-center font-display text-base uppercase leading-snug tracking-[0.12em] text-maroon-deep sm:text-lg">
                 {v.label}
               </p>
               <p className="flex items-center justify-center font-display text-sm italic leading-snug text-maroon/75 sm:text-base">

@@ -826,6 +826,31 @@
     0 2px 4px rgb(40 12 10 / 0.16),
     0 30px 60px -30px rgb(40 12 10 / 0.55);
 }
+/* no stage behind the posters: they stand on the page itself, and the pills, title and Discover turn maroon */
+.ward-stage--bare {
+  background: none;
+  box-shadow: none;
+}
+.ward-stage--bare .ward-ghost {
+  color: rgb(110 20 30 / 0.07);
+}
+.ward-stage--bare .ward-pill {
+  border-color: color-mix(in srgb, var(--maroon-deep) 40%, transparent);
+  background: color-mix(in srgb, var(--ivory) 70%, transparent);
+  color: var(--maroon-deep);
+}
+.ward-stage--bare .ward-pill--on {
+  background: var(--maroon-deep);
+  color: var(--ivory);
+}
+.ward-stage--bare .ward-discover {
+  background: var(--maroon-deep);
+  color: var(--ivory);
+}
+.ward-stage--bare .ward-title-pill {
+  color: var(--maroon);
+  text-shadow: none;
+}
 /* the look's name, huge and faint behind the posters */
 .ward-ghost {
   font-family: var(--font-caps);

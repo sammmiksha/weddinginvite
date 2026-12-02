@@ -42,11 +42,11 @@ Asset build scripts (Python, not part of the site bundle): `crest/` (crest artwo
 | — | Guest Photos | `GuestPhotos` | Placeholder page until guest photo sharing is switched on |
 | 9 | Weather | `Weather` | Seasonal averages for the three days (static) |
 | 10 | Family | `Regards` | Royal panel: Welcome By / Special Request / Maternal Side (approved) |
-| — | Venue | `Venues` | Hidden: `venues` in `content.ts` is empty (waiting for venue details) |
+| — | Venue | `Venues` | Sri Karni Heritage Resort, Shri Dungargarh, with a map link (`weddingVenue` in `content.ts`) |
 | 11 | Closing | `Finale` | Full-page close, tap-to-call RSVP contacts for both families, Add to calendar |
 
 Always present after opening: `MusicPlayer` (toggle, top right), `BottomNav` (Home · Events · Attire ·
-Our Story · Weather · RSVP), `GoldDust` (drifting gold motes), `ScrollThread` (reading-progress hairline).
+Our Story · Weather · Venue · RSVP), `GoldDust` (drifting gold motes), `ScrollThread` (reading-progress hairline).
 
 On hold, not mounted: `PhotoStory` (full-screen story with captions) — kept until the client decides on the
 story lines.

@@ -20,17 +20,6 @@ export function Flourish({ mirrored = false }: { mirrored?: boolean }) {
   );
 }
 
-/** Blush petals drifting down across the hero: CSS only, a dozen at most. */
-const PETALS = Array.from({ length: 12 }, (_, i) => ({
-  left: (i * 37 + 11) % 100,
-  size: 9 + ((i * 7) % 8),
-  duration: 13 + ((i * 5) % 9),
-  delay: -((i * 2.3) % 14),
-  sway: 18 + ((i * 11) % 26),
-  hue: i % 3,
-}));
-const PETAL_TONES = ["#F2C4C6", "#E7A9B1", "#F7DCD9"];
-
 /**
  * Soft white clouds in the sky above the venue, drifting very slowly; most sit around the crest, not behind it.
  * `top` is a share of the whole hero (the sky runs its full height, under the painting).
@@ -79,7 +68,7 @@ function useParallax(ref: React.RefObject<HTMLElement | null>, enabled: boolean)
 
 /**
  * The first screen of the invitation: the couple's crest floating in the sky above a royal mandap. After the
- * envelope opens: the sky gathers, the crest rises into place and floats, petals begin to drift, the hashtag is
+ * envelope opens: the sky gathers, the crest rises into place and floats, the hashtag is
  * written in, and the venue painting rises beneath it — its sky runs up behind the crest, the mandap stands just
  * under the hashtag, and `children` (the Ladkewaale / Ladkiwaale choice) rest on its lotus pool.
  */
@@ -101,28 +90,6 @@ export function CrestHero({ children }: { children: ReactNode }) {
           <span key={i} className="sky-cloud" style={{ left: c.left, top: c.top, width: c.w, opacity: c.o, animationDuration: `${c.dur}s`, animationDelay: `${c.delay}s` }} />
         ))}
       </div>
-
-      {!reduced && (
-        <div aria-hidden="true" className="petals pointer-events-none absolute inset-0 z-20">
-          {PETALS.map((p, i) => (
-            <span
-              key={i}
-              className="petal"
-              style={
-                {
-                  left: `${p.left}%`,
-                  width: p.size,
-                  height: p.size * 0.72,
-                  background: PETAL_TONES[p.hue],
-                  animationDuration: `${p.duration}s`,
-                  animationDelay: `${p.delay}s`,
-                  "--sway": `${p.sway}px`,
-                } as React.CSSProperties
-              }
-            />
-          ))}
-        </div>
-      )}
 
       <img
         src={assets.decor.ganesh}

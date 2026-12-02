@@ -1,5 +1,5 @@
 // Event times and "add to calendar" links. Times in content.ts are Indian Standard Time (UTC+05:30).
-import { coupleNames, eventHours, hashtag, type WeddingEvent } from "./content";
+import { coupleNames, eventHours, hashtag, weddingVenue, type WeddingEvent } from "./content";
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
@@ -53,6 +53,7 @@ export function googleCalendarAllUrl(entries: CalendarEntry[]) {
     dates: `${spans[0].from}/${spans[spans.length - 1].to}`,
     details: [...programme, "", hashtag].join("\n"),
     ctz: "Asia/Kolkata",
+    location: weddingVenue.address,
   });
   return `https://calendar.google.com/calendar/render?${params}`;
 }
@@ -72,7 +73,7 @@ function icsCalendar(entries: CalendarEntry[]) {
       `DTEND:${to}`,
       `SUMMARY:${icsText(title)}`,
       `DESCRIPTION:${icsText(notes)}`,
-      ...(entry.ev.venue ? [`LOCATION:${icsText(entry.ev.venue)}`] : []),
+      `LOCATION:${icsText(entry.ev.venue ?? weddingVenue.address)}`,
       "END:VEVENT",
     );
   }

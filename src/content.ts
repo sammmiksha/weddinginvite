@@ -16,6 +16,14 @@ export const assets = {
       flapBack: a("envelope/flap-back.webp"),
       seal: a("envelope/seal.webp"),
     },
+    /**
+     * The name card inside the envelope: Shiv ji's hand holding a lotus and Parvati ji's mehendi hand, cut out of
+     * the client's reference art (by @thesocialkarigar; to be licensed before the site goes live).
+     */
+    nameCard: {
+      handShiva: a("envelope/hand-shiva.webp"),
+      handParvati: a("envelope/hand-parvati.webp"),
+    },
   },
   revealBg: a("reveal-bg.webp"),
   /** The couple cut out of their portrait for the closing section (finale/build_finale.py). */
@@ -135,11 +143,11 @@ export const sides: Record<Side, SideContent> = {
     regards: [
       {
         title: "Welcome By",
-        lines: ["Inderchand Baldewa", "Jayprakash Baldewa - Manju Baldewa", "Mohanlal Baldewa - Usha Baldewa"],
+        lines: ["Inderchand Baldewa", "Jayprakash - Manju Baldewa", "Mohanlal - Usha Baldewa"],
       },
       {
         title: "Special Welcome By",
-        lines: ["Gaurav, Sayong, Yunay, Advik"],
+        lines: ["Bhagirath - Priyanka Baldewa", "Gaurav - Anjana Baldewa", "Sayong, Yunay, Advik"],
       },
       {
         title: "Maternal Side",
@@ -155,6 +163,7 @@ export const sides: Record<Side, SideContent> = {
       { name: "Jayprakash Baldewa", phone: "9436003647" },
       { name: "Kanhaiyalal Baldewa", phone: "9324155566" },
       { name: "Bhagirath Baldewa", phone: "9960722884" },
+      { name: "Gaurav Baldewa", phone: "8408048640" },
     ],
   },
   ladki: {
@@ -369,7 +378,7 @@ export interface AlbumPhoto {
   tag: string;
 }
 export const album: AlbumPhoto[] = [
-  { src: a("album/couple-14.jpg"), focus: "50% 30%", caption: ["It’s started here"], tag: "It’s started here" },
+  { src: a("album/couple-14.jpg"), focus: "50% 30%", caption: ["It started here"], tag: "It started here" },
   { src: a("album/couple-04.jpg"), focus: "45% 25%", caption: ["We said yes"], tag: "We said yes" },
   { src: a("album/couple-15.jpg"), focus: "45% 30%", caption: ["Blessed"], tag: "Blessed" },
   { src: a("album/couple-12.jpg"), focus: "50% 30%", caption: ["Hand in hand"], tag: "Hand in hand" },
@@ -379,28 +388,43 @@ export const album: AlbumPhoto[] = [
   { src: a("album/couple-01.jpg"), focus: "45% 30%", caption: ["Forever together"], tag: "Forever together" },
 ];
 
-/** Typical mid-February weather in Rajasthan (seasonal averages, not a forecast). */
+/** The message that opens Our Story (Gallery.tsx) and fades away as the guest scrolls, before the first photo. */
+export const noNazar = { text: "No Nazar", hint: "Scroll to begin our story" };
+
+/**
+ * Typical mid-February weather at the venue (seasonal averages, not a forecast): Open-Meteo daily history for
+ * Shri Dungargarh, 14–16 February 2006–2026.
+ */
 export const weather = {
-  title: "Rajasthan Weather",
-  blurb: "Mid-February brings sunny days, pleasant afternoons and cool evenings.",
+  title: "Shri Dungargarh Weather",
+  blurb: "Mid-February brings sunny desert days and crisp, cool nights, so bring a shawl for the evening functions.",
   days: [
     { key: "d1", date: "14 Feb", sky: "sun", high: "26°", low: "11°", note: "Sunny & pleasant" },
-    { key: "d2", date: "15 Feb", sky: "sun-cloud", high: "27°", low: "12°", note: "Clear skies" },
-    { key: "d3", date: "16 Feb", sky: "cloud", high: "27°", low: "12°", note: "Cool evenings" },
+    { key: "d2", date: "15 Feb", sky: "sun-cloud", high: "26°", low: "11°", note: "Clear skies" },
+    { key: "d3", date: "16 Feb", sky: "sun-cloud", high: "26°", low: "12°", note: "Cool evenings" },
   ],
 };
 
 export interface Venue {
   key: string;
-  image: string;
-  alt: string;
   label: string;
   name: string;
+  /** Full postal address; the calendar entries use it as their location. */
+  address: string;
   mapUrl: string;
 }
 
-/** Empty until venues are confirmed; the Venues section and its nav tab stay hidden while empty. */
-export const venues: Venue[] = [];
+/** Every function is held here unless a programme event names its own `venue`. */
+export const weddingVenue: Venue = {
+  key: "karni-heritage",
+  label: "Sri Karni Heritage Resort",
+  name: "NH 11, Jaitasar, Shri Dungargarh",
+  address: "Sri Karni Heritage Resort, No 11, National Highway, Jaitasar, Shri Dungargarh, Rajasthan 331803",
+  mapUrl: "https://www.google.com/maps/search/?api=1&query=Sri%20Karni%20Heritage%20Resort&query_place_id=ChIJ9eePctcjFTkRdwDQJpQBH9U",
+};
+
+/** The Venues section and its nav tab stay hidden while empty. */
+export const venues: Venue[] = [weddingVenue];
 
 /** Footer credits; the footer is hidden while empty. */
 export const credits: { label: string; value: string }[] = [];
