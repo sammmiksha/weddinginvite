@@ -13,9 +13,6 @@ import { MusicPlayer } from "./components/MusicPlayer";
 import { Gallery } from "./components/Gallery";
 import { GuestPhotos } from "./components/GuestPhotos";
 import { Regards } from "./components/Regards";
-import { HostView } from "./components/HostView";
-import { RsvpSection } from "./components/Rsvp";
-import { isHostUrl } from "./rsvp";
 import { Ornament } from "./components/SectionHeading";
 import { Venues } from "./components/Venues";
 import { Wardrobe } from "./components/Wardrobe";
@@ -31,14 +28,6 @@ export default function App() {
   const [coverGone, setCoverGone] = useState(false);
   const [revealed, setRevealed] = useState(false);
   const [side, setSide] = useState<Side | null>(null);
-  /** the families' RSVP view, opened by the #host link */
-  const [hostView, setHostView] = useState(isHostUrl);
-
-  useEffect(() => {
-    const onHash = () => setHostView(isHostUrl());
-    window.addEventListener("hashchange", onHash);
-    return () => window.removeEventListener("hashchange", onHash);
-  }, []);
 
   useEffect(() => {
     if (!opening) return;
@@ -58,14 +47,6 @@ export default function App() {
       />
       {opened && <GoldDust className="fixed inset-0 z-[5] h-full w-full" count={22} rgb="196,148,62" />}
       <MusicPlayer />
-      {hostView && (
-        <HostView
-          onClose={() => {
-            history.replaceState(null, "", window.location.pathname + window.location.search);
-            setHostView(false);
-          }}
-        />
-      )}
 
       {!coverGone && (
         <section
@@ -166,10 +147,6 @@ export default function App() {
                 ))}
               </footer>
             )}
-            {/* the guest's own RSVP and travel details, just before the families' call list on the closing page */}
-            <div id="rsvp" className="scroll-mt-4">
-              <RsvpSection />
-            </div>
           </div>
           {/* the closing page runs edge to edge and ends the invitation; it keeps its own room for the nav */}
           <Finale />

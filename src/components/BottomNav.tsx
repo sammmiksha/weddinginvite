@@ -9,8 +9,8 @@ const NAV_SECTIONS = [
   { id: "wardrobe", label: "Attire" },
   { id: "gallery", label: "Our Story" },
   { id: "weather", label: "Weather" },
-  // the guest's own RSVP, with the families' call list on the closing page just below it
-  { id: "rsvp", label: "RSVP" },
+  // the families' tap-to-call RSVP contacts on the closing page
+  { id: "finale", label: "RSVP" },
 ].filter((s) => s.id !== "venue" || venues.length > 0);
 
 export function BottomNav() {
