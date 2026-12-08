@@ -308,7 +308,7 @@ export const wardrobe: WardrobeLook[] = [
     date: "14 February, 2027",
     name: "Bhajan Jamming",
     attire: "Shades of Orange",
-    guide: [["Fit Check", "Anything in Orange"]],
+    guide: [["Fit Check", "Wear something that makes you feel good"]],
     poster: a("wardrobe/bhajan.jpg"),
     layers: split("bhajan"),
   },
