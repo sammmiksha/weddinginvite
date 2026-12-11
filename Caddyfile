@@ -1,0 +1,20 @@
+# Server:  206.206.125.57 (Windows RDP)
+# Website: itskrishalknot.com
+#
+# DNS: A records for itskrishalknot.com and www.itskrishalknot.com -> 206.206.125.57
+# Firewall: allow inbound TCP 80 and 443.
+# Run from the project folder after `npm run build`:  caddy run
+
+itskrishalknot.com {
+	root * dist
+	encode zstd gzip
+	try_files {path} /index.html
+	file_server
+
+	@hashed path /assets/*
+	header @hashed Cache-Control "public, max-age=31536000, immutable"
+}
+
+www.itskrishalknot.com {
+	redir https://itskrishalknot.com{uri} permanent
+}
